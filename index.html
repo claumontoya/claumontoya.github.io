@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claudia Montoya, Product Designer</title>
+<meta name="description" content="Claudia Montoya, Product Designer en Ciudad de México. Productos financieros, pagos y sistemas complejos.">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0b;--bg2:#111;--bg3:#171717;--ink:#ededea;--mute:#8a8a86;--soft:#c9c9c5;--line:#232323;--v1:#c9b6ff;--v2:#8b5cf6;--v3:#5b2fd6;--grad:linear-gradient(100deg,#d7c9ff 0%,#8b5cf6 50%,#5b2fd6 100%);--serif:Satoshi,"Helvetica Neue",Arial,sans-serif;--sans:Satoshi,"Helvetica Neue",Arial,system-ui,sans-serif;--pad:max(5vw,18px)}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:.98;margin:0;letter-spacing:-0.04em}
+p{margin:0 0 1em;max-width:62ch}
+a{color:inherit}
+img{max-width:100%;display:block}
+button{font:inherit;color:inherit}
+::selection{background:var(--v2);color:#fff}
+a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--v1);outline-offset:4px;border-radius:4px}
+html[lang=en] .es,html[lang=es] .en{display:none!important}
+.wrap{max-width:1320px;margin-inline:auto;padding-inline:var(--pad)}
+.view[hidden]{display:none}
+i.it{font-style:normal;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+#cur{position:fixed;left:0;top:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--ink);pointer-events:none;z-index:100;transition:width .3s cubic-bezier(.2,.7,.1,1),height .3s cubic-bezier(.2,.7,.1,1),margin .3s cubic-bezier(.2,.7,.1,1),background .3s,box-shadow .3s;display:none}
+#cur.big{width:84px;height:84px;margin:-42px 0 0 -42px;background:linear-gradient(135deg,rgba(201,182,255,.95),rgba(139,92,246,.95) 55%,rgba(91,47,214,.95));box-shadow:0 10px 30px -8px rgba(91,47,214,.6)}
+#cur span{position:absolute;inset:0;display:grid;place-items:center;font:500 13px var(--sans);color:#fff;opacity:0;transition:opacity .2s}
+#cur.big span{opacity:1}
+@media (pointer:fine){#cur{display:block}html.cc,html.cc *{cursor:none!important}}
+#bar{position:fixed;top:0;left:0;height:2px;width:0;background:var(--grad);z-index:60}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--ink);color:#0b0b0b;padding:12px 20px;border-radius:999px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:90}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#lb{position:fixed;inset:0;background:rgba(5,5,5,.94);z-index:80;display:none;flex-direction:column}
+#lb.on{display:flex}
+#lb .top{display:flex;justify-content:space-between;align-items:center;padding:14px var(--pad);border-bottom:1px solid var(--line);gap:12px}
+#lb .top span{color:var(--mute);font-size:14px}
+#lb .ctl{display:flex;gap:8px}
+#lb .ctl button{min-width:44px;height:44px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);cursor:pointer;padding:0 14px}
+#lb .stage{flex:1;overflow:auto;cursor:grab;display:flex}
+#lb .stage.drag{cursor:grabbing}
+#lb .stage img{margin:auto;max-width:none;user-select:none;-webkit-user-drag:none}
+</style>
+<div id="cur"><span id="curT"></span></div>
+<div id="bar"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="lb" role="dialog" aria-modal="true" aria-label="Zoom">
+  <div class="top"><span><span class="es">Arrastra para moverte · rueda o botones para zoom</span><span class="en">Drag to pan · wheel or buttons to zoom</span></span>
+    <div class="ctl"><span id="zP" style="align-self:center;color:var(--mute);font-size:14px;min-width:48px;text-align:center">100%</span><button type="button" id="zOut" aria-label="Zoom out">−</button><button type="button" id="zIn" aria-label="Zoom in">+</button><button type="button" id="lbX"><span class="es">Cerrar</span><span class="en">Close</span></button></div></div>
+  <div class="stage" id="lbS"><img loading="lazy" decoding="async" id="lbI" alt=""></div>
+</div>
+
+<style>
+header.nav{position:sticky;top:0;z-index:50;background:rgba(11,11,11,.8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+header.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:68px}
+header.nav .logo{font-family:var(--serif);font-weight:700;letter-spacing:-0.03em;font-size:20px;text-decoration:none;line-height:1}
+header.nav nav{display:flex;align-items:center;gap:6px}
+header.nav nav a{text-decoration:none;color:var(--mute);font-size:15px;padding:10px 12px;position:relative}
+header.nav nav a::after{content:"";position:absolute;left:12px;right:12px;bottom:6px;height:1px;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .3s}
+header.nav nav a:hover{color:var(--ink)}
+header.nav nav a:hover::after,header.nav nav a[aria-current=page]::after{transform:scaleX(1)}
+header.nav nav a[aria-current=page]{color:var(--ink)}
+header.nav nav a.li{color:var(--ink)}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px;margin-left:8px}
+.lang button{border:0;background:none;color:var(--mute);min-width:42px;height:36px;border-radius:999px;cursor:pointer;font-size:13px;font-weight:500}
+.lang button[aria-pressed=true]{background:var(--ink);color:#0b0b0b}
+@media(max-width:720px){header.nav nav a{display:none}header.nav nav a.li{display:inline-block}}
+</style>
+<header class="nav"><div class="wrap">
+  <a class="logo" href="#inicio" data-c="Inicio|Home">Claudia Montoya</a>
+  <nav aria-label="Principal">
+    <a href="#trabajo"><span class="es">Proyectos</span><span class="en">Work</span></a>
+    <a href="#sobre"><span class="es">Sobre mí</span><span class="en">About</span></a>
+    <a href="#contacto"><span class="es">Contacto</span><span class="en">Contact</span></a>
+    <a href="https://www.linkedin.com/in/claudia-garcia-montoya/" class="li" aria-label="LinkedIn">LinkedIn ↗</a>
+    <div class="lang" role="group" aria-label="Idioma / Language"><button type="button" id="bEs" aria-pressed="true">ES</button><button type="button" id="bEn" aria-pressed="false">EN</button></div>
+  </nav>
+</div></header>
+
+<!-- ===================== HOME ===================== -->
+<main id="home" class="view">
+
+<style>
+.hero{position:relative;padding-top:clamp(40px,8vw,120px);overflow:hidden}
+.hero::before{content:"";position:absolute;right:-10vw;top:-20vw;width:60vw;height:60vw;border-radius:50%;background:radial-gradient(closest-side,rgba(139,92,246,.28),rgba(139,92,246,0));pointer-events:none;transition:transform .6s ease-out;transform:translate(var(--mx,0),var(--my,0))}
+.hero .top{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;color:var(--mute);font-size:15px;margin-bottom:clamp(28px,5vw,64px)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#7ee2a8;margin-right:8px;box-shadow:0 0 0 0 rgba(126,226,168,.6);animation:pulse 2s infinite;vertical-align:middle}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(126,226,168,0)}100%{box-shadow:0 0 0 0 rgba(126,226,168,0)}}
+.hero h1{font-size:clamp(54px,11vw,184px);line-height:.88;letter-spacing:-0.055em;font-weight:700}
+.hero h1 .ln{display:block;overflow:hidden;padding-bottom:.1em;margin-bottom:-.1em}
+.hero h1 .ln>span{display:inline-block;animation:rise 1s cubic-bezier(.2,.7,.1,1) both}
+.hero h1 .ln:nth-child(2)>span{animation-delay:.08s}
+@keyframes rise{from{transform:translateY(105%)}}
+.hero .sub{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;margin-top:clamp(32px,5vw,72px);padding-bottom:clamp(40px,6vw,88px);align-items:end}
+.hero .sub p{font-size:clamp(19px,1.7vw,24px);line-height:1.45;color:var(--soft);margin:0;max-width:30em}
+.hero .sub p i{font-style:normal;color:var(--ink);font-weight:500}
+.cta{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.mag{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;text-decoration:none;font-weight:500;font-size:16px;transition:transform .2s ease-out,background .3s;will-change:transform}
+.mag.solid{background:var(--ink);color:#0b0b0b}
+.mag.solid:hover{background:#fff}
+.mag.line{border:1px solid #3a3a3a}
+.mag.line:hover{border-color:var(--ink)}
+@media(max-width:820px){.hero .sub{grid-template-columns:minmax(0,1fr)}.cta{justify-content:flex-start}}
+.marq{border-block:1px solid var(--line);overflow:hidden;white-space:nowrap;padding:18px 0;user-select:none}
+.marq .tr{display:inline-flex;gap:48px;animation:mq 38s linear infinite;padding-left:48px}
+.marq:hover .tr{animation-play-state:paused}
+.marq span{font-family:var(--serif);font-weight:500;letter-spacing:-0.02em;font-size:clamp(26px,3vw,40px);color:var(--mute)}
+.marq span.g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes mq{to{transform:translateX(-50%)}}
+</style>
+<section class="hero" id="inicio">
+  <div class="wrap">
+    <div class="top">
+      <span><span class="dot"></span><span class="es">Abierta a nuevas oportunidades</span><span class="en">Open to new roles</span></span>
+      <span><span class="es">Ciudad de México</span><span class="en">Mexico City</span></span>
+    </div>
+    <h1><span class="ln"><span>Claudia</span></span><span class="ln"><span><i class="it">Montoya</i></span></span></h1>
+    <div class="sub">
+      <p class="es">Product Designer. Diseño <i>productos financieros</i> donde se cruzan reglas de negocio, validaciones técnicas, seguridad y prevención de fraude, y los convierto en experiencias que se entienden a la primera.</p>
+      <p class="en">Product Designer. I design <i>financial products</i> where business rules, technical validations, security and fraud prevention meet, and turn them into experiences people understand on first use.</p>
+      <div class="cta">
+        <a class="mag solid" href="#trabajo" data-mag><span class="es">Ver proyectos</span><span class="en">See work</span> ↓</a>
+        <a class="mag line" href="https://www.linkedin.com/in/claudia-garcia-montoya/" data-mag>LinkedIn ↗</a>
+      </div>
+    </div>
+  </div>
+  <div class="marq" aria-hidden="true"><div class="tr" id="mq"></div></div>
+</section>
+
+<style>
+#trabajo{padding-block:clamp(56px,8vw,120px)}
+.sh{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:clamp(20px,3vw,36px)}
+.sh h2{font-size:clamp(40px,5.6vw,84px)}
+.sh p{color:var(--mute);margin:0;font-size:15px;max-width:24em;text-align:right}
+.idx{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.idx a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:center;padding:clamp(22px,3vw,36px) 0;border-bottom:1px solid var(--line);text-decoration:none;position:relative}
+.idx a::before{content:"";position:absolute;inset:0;background:var(--grad);opacity:0;transition:opacity .4s;z-index:-1}
+.idx h3{font-size:clamp(34px,5.2vw,78px);transition:transform .45s cubic-bezier(.2,.7,.1,1),color .3s}
+.idx .m{display:flex;gap:18px;color:var(--mute);font-size:15px;justify-content:flex-end;flex-wrap:wrap;text-align:right}
+.idx .d{grid-column:1/-1;color:var(--mute);font-size:16px;max-width:60ch;margin:0}
+.idx .th{display:none}
+.idx a:hover h3{transform:translateX(18px);background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.idx a:hover .m{color:var(--ink)}
+@media(max-width:820px){.idx a{grid-template-columns:minmax(0,1fr)}.idx .m{justify-content:flex-start;text-align:left}.idx .th{display:block;grid-row:1;border-radius:14px;overflow:hidden;aspect-ratio:16/10;margin-bottom:8px}.idx .th img{width:100%;height:100%;object-fit:cover}}
+#pv{position:fixed;left:0;top:0;width:420px;aspect-ratio:16/10;border-radius:14px;overflow:hidden;pointer-events:none;z-index:40;opacity:0;transform:translate(-50%,-50%) scale(.85);transition:opacity .3s,transform .3s;box-shadow:0 40px 80px -30px rgba(0,0,0,.9)}
+#pv.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#pv img{width:100%;height:100%;object-fit:cover}
+@media(pointer:coarse),(max-width:820px){#pv{display:none}}
+</style>
+<section id="trabajo">
+  <div class="wrap">
+    <div class="sh"><h2><span class="es">Proyectos</span><span class="en">Selected <i class="it">work</i></span></h2>
+      <p><span class="es">Trabajo en producción en Totalplay. Pasa el cursor para ver cada uno.</span><span class="en">Shipped work at Totalplay. Hover to preview.</span></p></div>
+    <ul class="idx">
+      <li><a href="#debito" data-c="Ver|View">
+        <div class="th"><img loading="lazy" decoding="async" src="img/cover_debito.webp" alt="Tarjeta de débito digital"></div>
+        <h3 class="es">Débito digital</h3><h3 class="en">Digital debit</h3>
+        <div class="m"><span>Fintech</span><span>Onboarding · KYC</span><span>Totalplay</span></div>
+        <p class="d"><span class="es">Una cuenta de débito completa, de la definición al handoff: abrirla, protegerla, mover dinero y controlar la tarjeta. Más de 200 pantallas y estados.</span><span class="en">A full debit account, definition to handoff: open it, secure it, move money and control the card. 200+ screens and states.</span></p>
+      </a></li>
+      <li><a href="#pago-unificado" data-c="Ver|View">
+        <div class="th"><img loading="lazy" decoding="async" src="img/cover_pago.webp" alt="Mapa de pago unificado"></div>
+        <h3 class="es">Pago unificado</h3><h3 class="en">Unified payment</h3>
+        <div class="m"><span>Fintech</span><span><span class="es">Arquitectura</span><span class="en">Architecture</span></span><span>2025</span></div>
+        <p class="d"><span class="es">De pagar todo junto a decidir qué pagar: telecom, préstamo y tarjeta de crédito con saldos separados.</span><span class="en">From paying everything at once to choosing what to pay: telecom, loan and credit card with separate balances.</span></p>
+      </a></li>
+      <li><a href="#tarjetas" data-c="Ver|View">
+        <div class="th"><img loading="lazy" decoding="async" src="img/cover_tarjetas.webp" alt="Módulo de tarjetas"></div>
+        <h3 class="es">Módulo de tarjetas</h3><h3 class="en">Card module</h3>
+        <div class="m"><span><span class="es">Pagos</span><span class="en">Payments</span></span><span><span class="es">Sistema</span><span class="en">System</span></span><span>iOS · Android</span></div>
+        <p class="d"><span class="es">Un solo módulo para agregar, actualizar y validar tarjetas en marketplace y telecom.</span><span class="en">One module to add, update and validate cards across marketplace and telecom.</span></p>
+      </a></li>
+      <li><a href="#mitty" data-c="Ver|View">
+        <div class="th"><img loading="lazy" decoding="async" src="img/cover_mitty.webp" alt="Mitty"></div>
+        <h3>Mitty</h3>
+        <div class="m"><span><span class="es">IA conversacional</span><span class="en">Conversational AI</span></span><span><span class="es">Visión</span><span class="en">Vision</span></span></div>
+        <p class="d"><span class="es">De chatbot aparte a un agente que anticipa necesidades y mueve la interfaz.</span><span class="en">From a side chatbot to an agent that anticipates needs and drives the interface.</span></p>
+      </a></li>
+    </ul>
+  </div>
+</section>
+<div id="pv"><img loading="lazy" decoding="async" id="pvI" alt=""></div>
+
+<style>
+#sobre{padding-block:clamp(56px,8vw,120px);border-top:1px solid var(--line)}
+.big{font-family:var(--serif);font-weight:500;letter-spacing:-0.03em;font-size:clamp(28px,3.8vw,56px);line-height:1.15;max-width:24ch;margin:0}
+.ab{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1.38fr);gap:clamp(28px,5vw,80px);align-items:end}
+.me{margin:0;position:relative;isolation:isolate}
+.me::before{content:"";position:absolute;left:52%;top:42%;width:135%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(155,110,255,.75),rgba(110,60,230,.32) 50%,rgba(91,47,214,0));z-index:-1;transition:transform .8s cubic-bezier(.2,.7,.1,1),opacity .8s;opacity:.9}
+.me:hover::before{transform:translate(-50%,-50%) scale(1.08);opacity:1}
+.me img{width:100%;display:block;-webkit-mask-image:linear-gradient(to bottom,#000 78%,transparent 100%);mask-image:linear-gradient(to bottom,#000 78%,transparent 100%);transition:transform .8s cubic-bezier(.2,.7,.1,1)}
+.me:hover img{transform:translateY(-6px)}
+.me figcaption{color:var(--mute);font-size:14px;margin-top:12px}
+@media(max-width:820px){.ab{grid-template-columns:minmax(0,1fr)}.me{max-width:340px}}
+.big .w{opacity:.4;transition:opacity .4s}
+.big .w.on{opacity:1}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:clamp(48px,6vw,88px);border-top:1px solid var(--line);padding-top:28px}
+.nums b{display:block;font-family:var(--serif);font-weight:700;letter-spacing:-0.04em;font-size:clamp(52px,6vw,96px);line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nums span{color:var(--mute);font-size:15px;line-height:1.4;display:block;margin-top:8px;max-width:18em}
+@media(max-width:820px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.prin{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:clamp(56px,7vw,100px);border-top:1px solid var(--line)}
+.prin div{padding:28px 28px 28px 0;border-right:1px solid var(--line)}
+.prin div+div{padding-left:28px}
+.prin div:last-child{border-right:0}
+.prin h3{font-size:26px;margin-bottom:12px;letter-spacing:-0.02em}
+.prin p{color:var(--mute);font-size:16px;margin:0}
+@media(max-width:820px){.prin{grid-template-columns:minmax(0,1fr)}.prin div,.prin div+div{padding:24px 0;border-right:0;border-bottom:1px solid var(--line)}}
+</style>
+<section id="sobre">
+  <div class="wrap">
+    <div class="ab">
+    <figure class="me"><img loading="lazy" decoding="async" src="img/claudia_cut.webp" alt="Claudia Montoya"><figcaption><span class="es">Claudia Montoya · Ciudad de México</span><span class="en">Claudia Montoya · Mexico City</span></figcaption></figure>
+    <div>
+    <p class="big es" data-words>Antes de diseño, pasé seis años liderando a más de cien personas. Aprendí a escuchar, negociar y alinear intereses. Hoy uso eso para convertir sistemas complejos en productos claros.</p>
+    <p class="big en" data-words>Before design, I spent six years leading more than a hundred people. I learned to listen, negotiate and align. Today I use that to turn complex systems into clear products.</p>
+    </div>
+    </div>
+    <div class="nums">
+      <div><b data-n="4">4</b><span class="es">años diseñando productos digitales</span><span class="en">years designing digital products</span></div>
+      <div><b data-n="3">3</b><span class="es">áreas de negocio en una sola experiencia de pago</span><span class="en">business units in one payment experience</span></div>
+      <div><b data-n="100" data-s="+">100+</b><span class="es">personas lideradas y mentoreadas</span><span class="en">people led and mentored</span></div>
+      <div><b data-n="4">4</b><span class="es">industrias: fintech, SaaS, e-commerce, enterprise</span><span class="en">industries: fintech, SaaS, e-commerce, enterprise</span></div>
+    </div>
+    <div class="prin">
+      <div><h3 class="es">Primero el <i class="it">sistema</i></h3><h3 class="en">System <i class="it">first</i></h3>
+        <p class="es">Mapeo productos, reglas, validaciones y combinaciones de cuenta antes de dibujar. Así una solución sirve para varios puntos de entrada.</p>
+        <p class="en">I map products, rules, validations and account combinations before drawing, so one solution serves several entry points.</p></div>
+      <div><h3 class="es">Validar <i class="it">antes</i> de decidir</h3><h3 class="en">Validate <i class="it">before</i> deciding</h3>
+        <p class="es">Si hay dos caminos razonables, prototipo ambos y los pruebo con usuarios. Benchmark, usabilidad, heurísticas y journey maps.</p>
+        <p class="en">With two reasonable paths, I prototype both and test with users. Benchmarking, usability, heuristics and journey maps.</p></div>
+      <div><h3 class="es">Traducir <i class="it">entre</i> áreas</h3><h3 class="en">Translate <i class="it">between</i> teams</h3>
+        <p class="es">Facilito sesiones con Negocio, Ingeniería, Legal y Estrategia, y acompaño el desarrollo hasta producción.</p>
+        <p class="en">I facilitate sessions with Business, Engineering, Legal and Strategy, and follow development into production.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+#exp{padding-block:clamp(56px,8vw,120px);border-top:1px solid var(--line)}
+#exp .g{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(32px,5vw,80px)}
+#exp h2{font-size:clamp(40px,5vw,72px);margin-bottom:24px}
+.acc{border-top:1px solid var(--line)}
+.acc details{border-bottom:1px solid var(--line)}
+.acc summary{list-style:none;display:grid;grid-template-columns:7.5em minmax(0,1fr) 28px;gap:16px;align-items:baseline;padding:20px 0;cursor:pointer}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary .y{color:var(--mute);font-size:15px}
+.acc summary b{font-family:var(--serif);font-weight:500;letter-spacing:-0.02em;font-size:clamp(22px,2.2vw,28px);line-height:1.15}
+.acc summary b small{display:block;font-family:var(--sans);font-size:14px;color:var(--mute);margin-top:6px;line-height:1.3}
+.acc summary .pl{font-size:22px;color:var(--mute);transition:transform .3s;text-align:right}
+.acc details[open] .pl{transform:rotate(45deg);color:var(--ink)}
+.acc summary:hover b{color:var(--v1)}
+.acc .bd{padding:0 0 22px calc(7.5em + 16px);color:var(--soft);font-size:16px}
+.acc .bd p{margin:0}
+@media(max-width:560px){.acc summary{grid-template-columns:minmax(0,1fr) 28px}.acc summary .y{grid-column:1/-1}.acc .bd{padding-left:0}}
+.side h3{font-family:var(--sans);font-size:14px;color:var(--mute);font-weight:500;margin:0 0 12px}
+.side ul{list-style:none;padding:0;margin:0 0 36px}
+.side li{padding:10px 0;border-bottom:1px solid var(--line);font-size:16px}
+.side li small{display:block;color:var(--mute);font-size:14px}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.tools span{border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;color:var(--soft);transition:background .2s,color .2s}
+.tools span:hover{background:var(--ink);color:#0b0b0b}
+@media(max-width:900px){#exp .g{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="exp">
+  <div class="wrap g">
+    <div>
+      <h2><span class="es">Trayectoria</span><span class="en">Experience</span></h2>
+      <div class="acc">
+        <details open><summary><span class="y">2024 – 2026</span><b>Totalplay<small><span class="es">UX/UI Designer · Productos financieros</span><span class="en">UX/UI Designer · Financial products</span></small></b><span class="pl">+</span></summary>
+          <div class="bd"><p class="es">Tarjeta de débito digital de punta a punta, pago unificado, módulo universal de tarjetas, Wallet, IA conversacional y activación de streaming en dongle, set-top box y Smart TV.</p><p class="en">Digital debit card end to end, unified payment, universal card module, Wallet, conversational AI and streaming activation on dongle, set-top box and Smart TV.</p></div></details>
+        <details><summary><span class="y">2024</span><b>Troop<small>UX/UI Designer</small></b><span class="pl">+</span></summary>
+          <div class="bd"><p class="es">Juno, plataforma de campañas de influencer marketing para marcas y creadores: componentes con Atomic Design y contribución al design system. Pluton, sitio comercial de un SaaS.</p><p class="en">Juno, an influencer campaign platform for brands and creators: Atomic Design components and design-system contributions. Pluton, a SaaS marketing site.</p></div></details>
+        <details><summary><span class="y">2023 – 2024</span><b>Freelance<small>UX/UI Designer</small></b><span class="pl">+</span></summary>
+          <div class="bd"><p class="es">Investigación, análisis competitivo, usabilidad, prototipos y UI de alta fidelidad para distintos clientes.</p><p class="en">Research, competitive analysis, usability, prototypes and high-fidelity UI for several clients.</p></div></details>
+        <details><summary><span class="y">2023</span><b>Santander<small><span class="es">UX/UI Designer · Proyecto</span><span class="en">UX/UI Designer · Project</span></small></b><span class="pl">+</span></summary>
+          <div class="bd"><p class="es">Rediseño de una plataforma interna de Recursos Humanos: evaluación heurística, journey maps y nueva arquitectura de información.</p><p class="en">Redesign of an internal HR platform: heuristic evaluation, journey maps and a new information architecture.</p></div></details>
+        <details><summary><span class="y">2023</span><b>Moonshot Partners<small><span class="es">UX/UI Designer · Proyecto</span><span class="en">UX/UI Designer · Project</span></small></b><span class="pl">+</span></summary>
+          <div class="bd"><p class="es">DeepDive, chatbot con IA dentro de Slack que centraliza la información de los canales de un proyecto.</p><p class="en">DeepDive, an AI chatbot inside Slack that centralizes information from a project's channels.</p></div></details>
+        <details><summary><span class="y">2022</span><b>Laboratoria<small><span class="es">Wolox by Accenture, Descon, Dataceno</span><span class="en">Wolox by Accenture, Descon, Dataceno</span></small></b><span class="pl">+</span></summary>
+          <div class="bd"><p class="es">App iOS de realidad aumentada accesible para retail; rediseño de una app chilena de micromovilidad; MVP web sobre privacidad en línea.</p><p class="en">An accessible AR shopping app for iOS; redesign of a Chilean micromobility app; a mobile web MVP on online privacy.</p></div></details>
+        <details><summary><span class="y">2016 – 2022</span><b>Yves Rocher<small><span class="es">Líder de red comercial</span><span class="en">Sales network lead</span></small></b><span class="pl">+</span></summary>
+          <div class="bd"><p class="es">Lideré, recluté y mentoreé una red de más de 100 representantes independientes.</p><p class="en">Led, recruited and mentored a network of 100+ independent sales reps.</p></div></details>
+      </div>
+    </div>
+    <div class="side">
+      <h3><span class="es">Formación</span><span class="en">Education</span></h3>
+      <ul>
+        <li><span class="es">Diseño Gráfico, en curso</span><span class="en">Graphic Design, in progress</span><small>Universidad del Valle de México, 2026</small></li>
+        <li><span class="es">Bootcamp UX/UI</span><span class="en">UX/UI Bootcamp</span><small>Laboratoria, 2022</small></li>
+        <li><span class="es">Ingeniería Biológica, estudios</span><span class="en">Biological Engineering, coursework</span><small>UAM, 2013 – 2017</small></li>
+      </ul>
+      <h3><span class="es">Cursos</span><span class="en">Courses</span></h3>
+      <ul>
+        <li>User Experience Research<small>Sperientia, 2026</small></li>
+        <li>Service Design Club<small>UI Camp, 2024</small></li>
+        <li><span class="es">Curso de usabilidad</span><span class="en">Usability course</span><small>Upskilling UX · eduNEXT, 2023</small></li>
+        <li>Google UX Design Certificate<small>Coursera, 2023</small></li>
+        <li>UI/UX Design Specialization<small>CalArts · Coursera, 2023</small></li>
+      </ul>
+      <h3><span class="es">Herramientas</span><span class="en">Tools</span></h3>
+      <div class="tools"><span>Figma</span><span>FigJam</span><span>Maze</span><span>Miro</span><span>Jira</span><span>Notion</span><span>Framer</span><span>Webflow</span></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ===================== CASE STYLES ===================== -->
+<style>
+.ch{padding-top:clamp(40px,6vw,96px);padding-bottom:clamp(28px,4vw,56px);position:relative;overflow:hidden}
+.ch::before{content:"";position:absolute;right:-15vw;top:-25vw;width:55vw;height:55vw;border-radius:50%;background:radial-gradient(closest-side,rgba(139,92,246,.22),rgba(139,92,246,0));pointer-events:none}
+.back{display:inline-flex;align-items:center;gap:10px;min-height:44px;text-decoration:none;color:var(--mute);font-size:15px;margin-bottom:clamp(24px,4vw,48px)}
+.back:hover{color:var(--ink)}
+.back .a{transition:transform .3s}
+.back:hover .a{transform:translateX(-6px)}
+.ch .k{color:var(--mute);font-size:15px;margin-bottom:16px}
+.ch h1{font-size:clamp(52px,8.6vw,144px);line-height:.9;letter-spacing:-0.055em}
+.ch .lead{font-size:clamp(19px,1.7vw,24px);line-height:1.45;color:var(--soft);margin-top:clamp(24px,3vw,40px);max-width:36em}
+.meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:clamp(32px,4vw,56px);border-top:1px solid var(--line);padding-top:22px}
+.meta dt{color:var(--mute);font-size:14px}
+.meta dd{margin:4px 0 0;font-size:16px}
+@media(max-width:760px){.meta{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cover{padding-inline:var(--pad);overflow:hidden}
+.cover .in{max-width:1320px;margin-inline:auto;border-radius:20px;overflow:hidden;border:1px solid var(--line)}
+.cover img{width:100%;transform:scale(1.08);transform-origin:center;will-change:transform}
+.sec{padding-block:clamp(56px,7vw,110px)}
+.sec.alt{background:var(--bg2);border-block:1px solid var(--line)}
+.two{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(24px,5vw,88px)}
+.two h2{font-size:clamp(36px,4.2vw,64px)}
+.two .bd{color:var(--soft)}
+.two ul{margin:0;padding-left:1.1em}
+.two li{margin-bottom:10px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.lbl{color:var(--mute);font-size:14px;margin-bottom:14px;display:block}
+/* stepper */
+.stp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);margin-top:clamp(32px,4vw,56px)}
+.stp button{background:none;border:0;border-bottom:1px solid var(--line);text-align:left;padding:18px 16px 18px 0;cursor:pointer;position:relative;min-height:44px}
+.stp button::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--grad);transform:scaleX(0);transform-origin:left;transition:transform .5s}
+.stp button[aria-selected=true]::after{transform:scaleX(1)}
+.stp b{display:block;font-family:var(--serif);font-weight:700;letter-spacing:-0.03em;font-size:clamp(22px,2.2vw,30px);color:var(--mute);transition:color .3s}
+.stp button[aria-selected=true] b,.stp button:hover b{color:var(--ink)}
+.stp span{font-size:14px;color:var(--mute);display:block;margin-top:4px;line-height:1.4}
+@media(max-width:700px){.stp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.panel{display:none;gap:clamp(16px,2.4vw,32px);margin-top:clamp(28px,3vw,44px);align-items:flex-start;flex-wrap:wrap}
+.panel.on{display:flex;animation:fade .5s both}
+@keyframes fade{from{opacity:0;transform:translateY(16px)}}
+.panel .txt{flex:1 1 240px;color:var(--soft);font-size:16px;max-width:30em;align-self:center}
+.ph{width:clamp(200px,20vw,260px);flex:none;border:7px solid #1e1e1e;border-radius:30px;overflow:hidden;background:#fff;aspect-ratio:9/19.5;box-shadow:0 30px 60px -25px rgba(0,0,0,.9);cursor:zoom-in;transition:transform .4s cubic-bezier(.2,.7,.1,1)}
+.ph:hover{transform:translateY(-8px) rotate(-1deg)}
+.ph{position:relative}
+.ph::after,.map::after{content:"";position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;background:rgba(11,11,11,.72) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27white%27 stroke-width=%272%27 stroke-linecap=%27round%27%3E%3Ccircle cx=%2711%27 cy=%2711%27 r=%276%27/%3E%3Cpath d=%27M20 20l-4.5-4.5M11 8v6M8 11h6%27/%3E%3C/svg%3E") center/18px no-repeat;opacity:0;transition:opacity .25s;pointer-events:none}
+.ph:hover::after,.map:hover::after{opacity:1}
+@media(pointer:coarse){.ph::after,.map::after{opacity:1}}
+.ph img{width:100%;height:100%;object-fit:cover;object-position:top}
+figure.f{margin:0}
+figure.f figcaption{font-size:14px;color:var(--mute);margin-top:12px;max-width:16em}
+.stp.s5{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:860px){.stp.s5{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.stp.s5{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sgrid.s4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1000px){.sgrid.s4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,4vw,56px) clamp(16px,3vw,40px);margin-top:clamp(36px,4vw,64px)}
+.sgrid figure{display:flex;flex-direction:column;align-items:flex-start}
+.sgrid .ph{width:min(100%,250px)}
+.sgrid figcaption{max-width:22em}
+.sgrid figcaption b{display:block;color:var(--ink);font-weight:500;font-size:17px;margin-bottom:4px}
+@media(max-width:860px){.sgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.sgrid{grid-template-columns:minmax(0,1fr)}}
+.ba{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);margin-top:clamp(36px,4vw,60px)}
+.ba .col{border:1px solid var(--line);border-radius:20px;padding:clamp(18px,2.4vw,28px);background:var(--bg2)}
+.ba .col.now{border-color:rgba(139,92,246,.55);background:linear-gradient(180deg,rgba(139,92,246,.10),rgba(139,92,246,0) 60%),var(--bg2)}
+.tagb{display:inline-block;font-size:14px;font-weight:500;padding:6px 14px;border-radius:999px;border:1px solid var(--line);color:var(--soft);margin-bottom:18px}
+.ba .now .tagb{background:var(--grad);color:#fff;border-color:transparent}
+.pair{display:flex;gap:clamp(12px,1.6vw,20px);flex-wrap:wrap}
+.pair figure{flex:1 1 150px;min-width:0}
+.pair .ph{width:100%}
+@media(max-width:820px){.ba{grid-template-columns:minmax(0,1fr)}}
+.tldr{padding-top:clamp(32px,4vw,56px)}
+.tg4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--bg2)}
+.tg4>div{padding:clamp(18px,2vw,26px);border-right:1px solid var(--line)}
+.tg4>div:last-child{border-right:0;background:linear-gradient(180deg,rgba(139,92,246,.12),rgba(139,92,246,0)),var(--bg2)}
+.tg4 .tl{display:block;font-size:13px;color:var(--mute);margin-bottom:8px}
+.tg4>div:last-child .tl{color:var(--v1)}
+.tg4 p{margin:0;font-size:16px;line-height:1.45;color:var(--soft)}
+@media(max-width:900px){.tg4{grid-template-columns:repeat(2,minmax(0,1fr))}.tg4>div:nth-child(2){border-right:0}.tg4>div:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+@media(max-width:520px){.tg4{grid-template-columns:minmax(0,1fr)}.tg4>div{border-right:0;border-bottom:1px solid var(--line)}}
+/* drag rail */
+.rail{display:flex;gap:clamp(16px,2vw,28px);overflow-x:auto;padding:10px var(--pad) 24px;scroll-snap-type:x proximity;cursor:grab;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.rail.drag{cursor:grabbing;scroll-snap-type:none}
+.rail figure{scroll-snap-align:start}
+.railh{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-top:clamp(28px,3vw,44px)}
+.railh .hint{color:var(--mute);font-size:14px}
+.railh .nb{display:flex;gap:8px}
+.railh .nb button{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:none;cursor:pointer;font-size:18px;transition:background .2s,color .2s}
+.railh .nb button:hover{background:var(--ink);color:#0b0b0b}
+/* map */
+.map{margin-top:clamp(28px,3vw,44px);border:1px solid var(--line);border-radius:18px;overflow:hidden;position:relative;cursor:zoom-in;background:var(--bg3)}
+.map img{width:100%;transition:transform .8s cubic-bezier(.2,.7,.1,1)}
+.map:hover img{transform:scale(1.03)}
+.map .z{position:absolute;right:14px;bottom:14px;background:var(--ink);color:#0b0b0b;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:500}
+.map.wide img{height:clamp(160px,22vw,300px);object-fit:cover;object-position:left}
+.cap{color:var(--mute);font-size:14px;margin-top:12px}
+/* router sim */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,3vw,40px);margin-top:clamp(28px,3vw,44px);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,3vw,36px);background:var(--bg2)}
+.sim h3{font-size:28px;margin-bottom:6px;letter-spacing:-0.03em}
+.sim .q{color:var(--mute);font-size:15px;margin-bottom:18px}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);cursor:pointer;min-height:56px}
+.tg input{position:absolute;opacity:0;pointer-events:none}
+.tg .sw{width:46px;height:28px;border-radius:999px;background:#2a2a2a;position:relative;flex:none;transition:background .3s}
+.tg .sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--ink);transition:transform .3s cubic-bezier(.2,.7,.1,1)}
+.tg input:checked+.sw{background:var(--v2)}
+.tg input:checked+.sw::after{transform:translateX(18px)}
+.tg input:focus-visible+.sw{outline:2px solid var(--v1);outline-offset:3px}
+.tg input:disabled+.sw{opacity:.5}
+.out{border-radius:16px;padding:clamp(20px,2.6vw,30px);background:var(--bg3);border:1px solid var(--line);position:relative;overflow:hidden;align-self:start}
+.out::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--grad)}
+.out .dest{font-family:var(--serif);font-weight:700;letter-spacing:-0.04em;font-size:clamp(30px,3.2vw,44px);line-height:1}
+.out .why{color:var(--mute);font-size:15px;margin:10px 0 18px}
+.out .row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:15px;animation:fade .4s both}
+.out .row span:last-child{color:var(--mute);text-align:right}
+.out .note{margin-top:14px;font-size:14px;color:var(--v1)}
+@media(max-width:820px){.sim{grid-template-columns:minmax(0,1fr)}}
+/* tabs */
+.tabs{display:flex;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px;width:max-content;max-width:100%;flex-wrap:wrap;margin-top:clamp(24px,3vw,36px)}
+.tabs button{border:0;background:none;color:var(--mute);border-radius:999px;padding:0 18px;min-height:42px;cursor:pointer;font-size:15px}
+.tabs button[aria-selected=true]{background:var(--ink);color:#0b0b0b}
+.ctx{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.ctx span{border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;color:var(--soft)}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.res b{display:block;font-family:var(--serif);font-weight:700;letter-spacing:-0.04em;font-size:clamp(56px,6vw,96px);line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.res span{color:var(--mute);font-size:15px;display:block;margin-top:6px}
+@media(max-width:600px){.res{grid-template-columns:minmax(0,1fr)}}
+.states{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-top:clamp(28px,3vw,44px)}
+.states button{background:var(--bg);border:0;padding:22px 18px;text-align:left;cursor:pointer;min-height:120px;transition:background .3s}
+.states button b{display:block;font-family:var(--serif);font-weight:700;letter-spacing:-0.03em;font-size:22px;margin-bottom:8px}
+.states button span{color:var(--mute);font-size:14px;line-height:1.4;display:block}
+.states button:hover{background:var(--bg3)}
+.states button[aria-pressed=true]{background:var(--bg3);box-shadow:inset 0 -2px 0 var(--v2)}
+.states button[aria-pressed=true] span{color:var(--soft)}
+@media(max-width:760px){.states{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.orb{display:grid;place-items:center;aspect-ratio:1;max-width:340px;margin-inline:auto;position:relative}
+.orb .c{width:42%;aspect-ratio:1;border-radius:50%;background:var(--grad);display:grid;place-items:center;transition:transform .5s cubic-bezier(.2,.7,.1,1)}
+.orb .r{position:absolute;border:1px solid rgba(201,182,255,.25);border-radius:50%;inset:14%;transition:transform .8s,opacity .8s}
+.orb .r.b{inset:0;opacity:.6}
+.orb .bars{display:flex;gap:6px;align-items:center;height:40%}
+.orb .bars i{width:8px;border-radius:8px;background:#fff;height:30%;transition:height .3s}
+.orb[data-s=listening] .bars i{animation:eq 1s ease-in-out infinite}
+.orb[data-s=listening] .bars i:nth-child(2){animation-delay:.15s}.orb[data-s=listening] .bars i:nth-child(3){animation-delay:.3s}.orb[data-s=listening] .bars i:nth-child(4){animation-delay:.45s}
+@keyframes eq{50%{height:90%}}
+.orb[data-s=thinking] .c{animation:spin 2.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.orb[data-s=thinking] .bars i{height:20%}
+.orb[data-s=speaking] .r{transform:scale(1.12);opacity:1}
+.orb[data-s=speaking] .bars i:nth-child(odd){height:70%}
+.orb[data-s=done] .bars i{height:12%}
+.orb[data-s=done] .c{transform:scale(.9)}
+.next{border-top:1px solid var(--line)}
+.next a{display:block;text-decoration:none;padding-block:clamp(48px,7vw,110px)}
+.next small{color:var(--mute);font-size:15px;display:block;margin-bottom:14px}
+.next h3{font-size:clamp(48px,8vw,130px);line-height:.95;transition:transform .5s cubic-bezier(.2,.7,.1,1)}
+.next a:hover h3{transform:translateX(24px);background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+</style>
+
+<!-- ===================== DEBITO ===================== -->
+<article id="v-debito" class="view" hidden>
+  <section class="ch"><div class="wrap">
+    <a class="back" href="#trabajo"><span class="a">←</span><span class="es">Todos los proyectos</span><span class="en">All work</span></a>
+    <p class="k">Totalplay · Fintech · <span class="es">Operado por Banco Azteca</span><span class="en">Operated by Banco Azteca</span></p>
+    <h1 class="es">Débito <i class="it">digital</i></h1><h1 class="en">Digital <i class="it">debit</i></h1>
+    <p class="lead es">Una cuenta de débito completa dentro de la app de Totalplay: abrirla, protegerla, mover dinero y controlar la tarjeta. Detrás había validaciones de backend, reglas de negocio, dependencias entre dos empresas y requisitos legales, de seguridad y de prevención de fraude. Mi trabajo fue convertir todo eso en algo que se entienda a la primera.</p>
+    <p class="lead en">A full debit account inside the Totalplay app: open it, secure it, move money and control the card. Underneath were backend validations, business rules, dependencies between two companies and legal, security and fraud-prevention requirements. My job was to turn all of that into something people understand on first use.</p>
+    <dl class="meta">
+      <div><dt><span class="es">Rol</span><span class="en">Role</span></dt><dd><span class="es">UX/UI de punta a punta, ownership individual</span><span class="en">End-to-end UX/UI, individual ownership</span></dd></div>
+      <div><dt><span class="es">Con</span><span class="en">With</span></dt><dd><span class="es">Dirección, Negocio, Ingeniería, Estrategia</span><span class="en">Management, Business, Engineering, Strategy</span></dd></div>
+      <div><dt><span class="es">Plataforma</span><span class="en">Platform</span></dt><dd>iOS · Android</dd></div>
+      <div><dt><span class="es">Escala</span><span class="en">Scale</span></dt><dd><span class="es">+200 pantallas y estados</span><span class="en">200+ screens and states</span></dd></div>
+    </dl>
+  </div></section>
+  <div class="cover"><div class="in"><img loading="lazy" decoding="async" data-par src="img/cover_debito.webp" alt="Validación de identidad, tarjeta digital y CVV dinámico"></div></div>
+  <section class="tldr"><div class="wrap"><div class="tg4"><div><span class="tl"><span class="es">Problema</span><span class="en">Problem</span></span><p class="es">Abrir y usar una cuenta bancaria exige verificar identidad, proteger la cuenta y frenar el fraude, sin que el usuario abandone.</p><p class="en">Opening and using a bank account requires identity checks, account protection and fraud prevention, without users dropping off.</p></div><div><span class="tl"><span class="es">Mi rol</span><span class="en">My role</span></span><p class="es">UX/UI de punta a punta con ownership individual, trabajando directo con dirección.</p><p class="en">End-to-end UX/UI with individual ownership, working directly with management.</p></div><div><span class="tl"><span class="es">Qué hice</span><span class="en">What I did</span></span><p class="es">Onboarding con biometría, seguridad, envíos, control de tarjeta, estados de error y checkout: más de 200 pantallas y estados.</p><p class="en">Biometric onboarding, security, transfers, card controls, error states and checkout: 200+ screens and states.</p></div><div><span class="tl"><span class="es">Resultado</span><span class="en">Outcome</span></span><p class="es">Producto definido y entregado a desarrollo, con los requisitos de seguridad y fraude convertidos en patrones que se explican solos.</p><p class="en">A product defined and handed to development, with security and fraud requirements turned into self-explaining patterns.</p></div></div></div></section>
+
+  <section class="sec"><div class="wrap">
+    <div class="two">
+      <h2 class="es">El <i class="it">reto</i></h2><h2 class="en">The <i class="it">challenge</i></h2>
+      <div class="bd">
+        <p class="es">Un banco exige verificar identidad, proteger la cuenta y frenar el fraude. Un usuario de telecom espera que todo sea tan fácil como pagar su internet. Cada paso tenía reglas de backend y de seguridad, y cada regla, si no se explica, se convierte en abandono o en una llamada a soporte.</p>
+        <p class="en">A bank requires identity verification, account protection and fraud prevention. A telecom user expects it all to be as easy as paying their internet bill. Every step carried backend and security rules, and every rule, left unexplained, turns into drop-off or a support call.</p>
+        <p class="es">Trabajé con mucha autonomía, directamente con dirección: analicé requerimientos, propuse soluciones y tomé las decisiones de diseño.</p>
+        <p class="en">I worked with high autonomy, directly with management: I analyzed requirements, proposed solutions and made the design decisions.</p>
+      </div>
+    </div>
+    <span class="lbl" style="margin-top:clamp(40px,5vw,72px)"><span class="es">Explora el producto por etapas</span><span class="en">Explore the product by stage</span></span>
+    <div class="stp s5" role="tablist" data-stp="deb">
+      <button role="tab" aria-selected="true" data-p="d1"><b><span class="es">Entrar</span><span class="en">Enter</span></b><span class="es">De Totalplay al banco</span><span class="en">From Totalplay to the bank</span></button>
+      <button role="tab" aria-selected="false" data-p="d2"><b><span class="es">Verificar</span><span class="en">Verify</span></b><span class="es">Selfie y biometría</span><span class="en">Selfie and biometrics</span></button>
+      <button role="tab" aria-selected="false" data-p="d3"><b><span class="es">Proteger</span><span class="en">Secure</span></b><span class="es">Códigos y dispositivo</span><span class="en">Codes and device</span></button>
+      <button role="tab" aria-selected="false" data-p="d4"><b><span class="es">Enviar</span><span class="en">Send</span></b><span class="es">Mover dinero</span><span class="en">Moving money</span></button>
+      <button role="tab" aria-selected="false" data-p="d5"><b><span class="es">Controlar</span><span class="en">Control</span></b><span class="es">La tarjeta en tus manos</span><span class="en">The card in your hands</span></button>
+    </div>
+    <div class="panel on" id="d1">
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/d_splash.webp" alt="Entrando a Banco Azteca"></div></figure>
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/d_conectando.webp" alt="Conectando de forma segura"></div></figure>
+      <div class="txt"><p class="es">El usuario sale de Totalplay y entra a un servicio bancario operado por otra empresa. En lugar de un salto brusco, una transición explica qué está pasando: "Estás entrando en Banco Azteca, conectando de forma segura". El cambio de contexto se vuelve una señal de confianza.</p><p class="en">Users leave Totalplay and enter a banking service run by another company. Instead of an abrupt jump, a transition explains what's happening: "You're entering Banco Azteca, connecting securely". The context switch becomes a trust signal.</p></div>
+    </div>
+    <div class="panel" id="d2">
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/d_prep.webp" alt="Prepárate para la selfie"></div><figcaption><span class="es">Instrucciones antes de capturar</span><span class="en">Guidance before capture</span></figcaption></figure>
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/d_rostro.webp" alt="Acerca tu rostro"></div><figcaption><span class="es">Guía en vivo: acerca tu rostro</span><span class="en">Live guidance: move closer</span></figcaption></figure>
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/d_validando.webp" alt="Validando"></div><figcaption><span class="es">Estado de carga</span><span class="en">Loading state</span></figcaption></figure>
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/d_selfieok.webp" alt="Selfie validada"></div><figcaption><span class="es">Éxito claro</span><span class="en">Clear success</span></figcaption></figure>
+    </div>
+    <div class="panel" id="d3">
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/d_pass.webp" alt="Crea tu contraseña"></div><figcaption><span class="es">Reglas de contraseña que se cumplen en vivo</span><span class="en">Password rules checked live</span></figcaption></figure>
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/d_codigo.webp" alt="Código de seguridad"></div><figcaption><span class="es">Código de 6 dígitos para operaciones</span><span class="en">6-digit code for transactions</span></figcaption></figure>
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/d_otrodisp.webp" alt="Estás usando otro dispositivo"></div><figcaption><span class="es">Un dispositivo principal por cuenta</span><span class="en">One main device per account</span></figcaption></figure>
+    </div>
+    <div class="panel" id="d4">
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/d_enviar.webp" alt="Enviar dinero"></div><figcaption><span class="es">Saldo visible desde el inicio</span><span class="en">Balance visible from the start</span></figcaption></figure>
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/d_resumen.webp" alt="Resumen del envío"></div><figcaption><span class="es">Resumen antes de confirmar</span><span class="en">Summary before confirming</span></figcaption></figure>
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/d_recibo.webp" alt="Recibo"></div><figcaption><span class="es">Recibo con clave de rastreo</span><span class="en">Receipt with tracking key</span></figcaption></figure>
+    </div>
+    <div class="panel" id="d5">
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/d_card.webp" alt="Tarjeta digital"></div><figcaption><span class="es">Tarjeta digital y datos de la cuenta</span><span class="en">Digital card and account details</span></figcaption></figure>
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/d_colores.webp" alt="Cambia el color de tu tarjeta"></div><figcaption><span class="es">Personalización del color</span><span class="en">Color personalization</span></figcaption></figure>
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/d_limite.webp" alt="Límite de compras"></div><figcaption><span class="es">El usuario define sus límites</span><span class="en">Users set their own limits</span></figcaption></figure>
+    </div>
+  </div></section>
+
+  <section class="sec alt"><div class="wrap">
+    <div class="two">
+      <h2 class="es">Seguridad que <i class="it">se entiende</i></h2><h2 class="en">Security people <i class="it">understand</i></h2>
+      <div class="bd"><p class="es">Los requisitos de seguridad y fraude no se escondieron en letra chica: se volvieron patrones de interfaz. Cada uno explica por qué existe y qué puede hacer el usuario.</p><p class="en">Security and fraud requirements weren't hidden in fine print: they became interface patterns. Each one explains why it exists and what the user can do.</p></div>
+    </div>
+    <div class="sgrid">
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/d_stepup.webp" alt="Validación extra"></div><figcaption><b><span class="es">Validación extra por monto</span><span class="en">Step-up verification</span></b><span class="es">Si el envío supera el límite que el usuario fijó, se pide autorizar con el rostro, y se dice por qué.</span><span class="en">If a transfer exceeds the user's own limit, face authorization is required, and the reason is shown.</span></figcaption></figure>
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/d_cvv.webp" alt="CVV dinámico"></div><figcaption><b><span class="es">CVV dinámico</span><span class="en">Dynamic CVV</span></b><span class="es">Cambia cada 5 minutos, con un aviso para no compartirlo.</span><span class="en">Changes every 5 minutes, with a reminder not to share it.</span></figcaption></figure>
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/d_apagar.webp" alt="Apagar tarjeta"></div><figcaption><b><span class="es">Apagar la tarjeta</span><span class="en">Card on/off</span></b><span class="es">Un interruptor, y antes de aplicarlo se explican sus consecuencias: compras, suscripciones y reembolsos.</span><span class="en">One toggle, with its consequences (purchases, subscriptions, refunds) explained before it applies.</span></figcaption></figure>
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/d_fraude.webp" alt="Evita ser víctima de fraude"></div><figcaption><b><span class="es">Educación antifraude</span><span class="en">Anti-fraud education</span></b><span class="es">En el momento justo: nadie del banco te pedirá tu contraseña.</span><span class="en">At the right moment: no bank staff will ever ask for your password.</span></figcaption></figure>
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/d_robo.webp" alt="Reporte por robo o extravío"></div><figcaption><b><span class="es">Reporte por robo</span><span class="en">Theft report</span></b><span class="es">La tarjeta física se bloquea y la digital sigue funcionando.</span><span class="en">The physical card is blocked while the digital one keeps working.</span></figcaption></figure>
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/d_intentos.webp" alt="Límite de intentos"></div><figcaption><b><span class="es">Límite de intentos</span><span class="en">Attempt limit</span></b><span class="es">Bloqueo temporal con tiempo de espera claro.</span><span class="en">Temporary lock with a clear wait time.</span></figcaption></figure>
+    </div>
+  </div></section>
+
+  <section class="sec">
+    <div class="wrap two">
+      <h2 class="es">Los estados que <i class="it">nadie ve</i></h2><h2 class="en">The states <i class="it">nobody sees</i></h2>
+      <div class="bd"><p class="es">Un producto financiero se mide en sus peores momentos. Diseñé errores, estados vacíos, cargas, fallos de biometría y validaciones de formulario para que el usuario siempre sepa qué pasó y qué hacer después.</p><p class="en">A financial product is judged at its worst moments. I designed errors, empty states, loading, biometric failures and form validation so users always know what happened and what to do next.</p></div>
+    </div>
+    <div class="wrap railh"><span class="hint"><span class="es">Desliza para ver más · toca una pantalla para ampliarla</span><span class="en">Swipe for more · tap a screen to enlarge</span></span><div class="nb"><button type="button" data-rb="r2" data-d="-1" aria-label="Anterior">←</button><button type="button" data-rb="r2" data-d="1" aria-label="Siguiente">→</button></div></div>
+    <div class="rail" id="r2" data-drag>
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/d_faceid.webp" alt="Face ID no reconocida"></div><figcaption><span class="es">Fallo de biometría con reintento</span><span class="en">Biometric failure with retry</span></figcaption></figure>
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/d_lossiento.webp" alt="No pudimos realizar tu envío"></div><figcaption><span class="es">Error con salida: modificar el límite</span><span class="en">Error with a way out: adjust the limit</span></figcaption></figure>
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/d_valid.webp" alt="Validación de formulario"></div><figcaption><span class="es">Validación campo por campo</span><span class="en">Field-by-field validation</span></figcaption></figure>
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/d_vacio.webp" alt="Estado vacío"></div><figcaption><span class="es">Estado vacío con siguiente paso</span><span class="en">Empty state with a next step</span></figcaption></figure>
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/d_error.webp" alt="Algo salió mal"></div><figcaption><span class="es">Error genérico</span><span class="en">Generic error</span></figcaption></figure>
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/d_seguimiento.webp" alt="Seguimiento de tarjeta física"></div><figcaption><span class="es">Seguimiento de la tarjeta física</span><span class="en">Physical card tracking</span></figcaption></figure>
+    </div>
+  </section>
+
+  <section class="sec alt">
+    <div class="wrap two">
+      <h2 class="es">Débito como <i class="it">método de pago</i></h2><h2 class="en">Debit as a <i class="it">payment method</i></h2>
+      <div class="bd"><p class="es">El producto no termina en la cuenta. Diseñé cómo aparece Débito Totalplay en el checkout del marketplace: junto a préstamos, tarjetas guardadas y productos de Banco Azteca, con su saldo disponible, para decidir sin salir de la compra.</p><p class="en">The product doesn't end in the account. I designed how Totalplay Debit appears at marketplace checkout: next to loans, saved cards and Banco Azteca products, with its available balance, so users decide without leaving the purchase.</p></div>
+    </div>
+    <div class="wrap railh"><span class="hint"><span class="es">Desliza para ver más · toca una pantalla para ampliarla</span><span class="en">Swipe for more · tap a screen to enlarge</span></span><div class="nb"><button type="button" data-rb="r1" data-d="-1" aria-label="Anterior">←</button><button type="button" data-rb="r1" data-d="1" aria-label="Siguiente">→</button></div></div>
+    <div class="rail" id="r1" data-drag>
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/ck_formas.webp" alt="Formas de pago"></div><figcaption><span class="es">Formas de pago con débito</span><span class="en">Payment methods with debit</span></figcaption></figure>
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/ck_formas2.webp" alt="Productos combinados"></div><figcaption><span class="es">Crédito, débito y Banco Azteca en una lista</span><span class="en">Credit, debit and Banco Azteca in one list</span></figcaption></figure>
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/ck_resumen.webp" alt="Resumen de compra"></div><figcaption><span class="es">Confirmación con el método elegido</span><span class="en">Confirmation with the chosen method</span></figcaption></figure>
+    </div>
+    <div class="wrap">
+      <div class="map wide" data-z><img loading="lazy" decoding="async" src="img/map_debito.webp" alt="Mapa completo del onboarding"><span class="z"><span class="es">Ver mapa completo</span><span class="en">Open full map</span></span></div>
+      <p class="cap es">Mapa completo del onboarding: ingreso, reconocimiento facial, INE, casos alternos, login y accesos.</p>
+      <p class="cap en">Full onboarding map: entry, face recognition, ID, alternate cases, login and access points.</p>
+    </div>
+  </section>
+
+  <section class="sec"><div class="wrap two">
+    <h2 class="es">De diseño a <i class="it">producción</i></h2><h2 class="en">From design to <i class="it">production</i></h2>
+    <div class="bd"><ul class="es">
+      <li>Mapeé validaciones de backend, reglas de negocio e integraciones en los flujos, para que lo que ve el usuario coincida con lo que hace el sistema.</li>
+      <li>Incorporé requisitos legales, de seguridad y de fraude a la arquitectura de la experiencia, equilibrados con la usabilidad.</li>
+      <li>Facilité sesiones con Negocio e Ingeniería para alinear, negociar requerimientos y resolver dependencias; colaboré con Estrategia de Producto en la definición del problema.</li>
+      <li>Entregué archivos listos para implementar sobre el design system y lideré el handoff y el seguimiento con Frontend y Backend.</li>
+    </ul><ul class="en">
+      <li>Mapped backend validations, business rules and integrations into the flows, so what users see matches what the system does.</li>
+      <li>Built legal, security and fraud requirements into the experience architecture, balanced with usability.</li>
+      <li>Facilitated sessions with Business and Engineering to align, negotiate requirements and resolve dependencies; worked with Product Strategy on problem definition.</li>
+      <li>Delivered implementation-ready files on the design system and led handoff and follow-up with Frontend and Backend.</li>
+    </ul></div>
+  </div></section>
+  <section class="next"><div class="wrap"><a href="#pago-unificado" data-c="Siguiente|Next"><small><span class="es">Siguiente proyecto</span><span class="en">Next project</span></small><h3 class="es">Pago unificado →</h3><h3 class="en">Unified payment →</h3></a></div></section>
+</article>
+
+<!-- ===================== PAGO ===================== -->
+<article id="v-pago-unificado" class="view" hidden>
+  <section class="ch"><div class="wrap">
+    <a class="back" href="#trabajo"><span class="a">←</span><span class="es">Todos los proyectos</span><span class="en">All work</span></a>
+    <p class="k">Totalplay · Fintech · 2025</p>
+    <h1 class="es">Pago <i class="it">unificado</i></h1><h1 class="en">Unified <i class="it">payment</i></h1>
+    <p class="lead es">Totalplay sumó préstamos y tarjeta de crédito a su app de telecom, pero el pago seguía siendo uno solo: el usuario tenía que pagar todo junto. No podía pagar cada producto por separado ni decidir qué pagar primero. Si pagaba menos del total, era el sistema el que decidía a qué se aplicaba su dinero.</p>
+    <p class="lead en">Totalplay added loans and a credit card to its telecom app, but payment was still a single one: users had to pay everything together. They couldn't pay each product separately or decide what to pay first. If they paid less than the total, the system decided where their money went.</p>
+    <dl class="meta">
+      <div><dt><span class="es">Rol</span><span class="en">Role</span></dt><dd>Product Designer</dd></div>
+      <div><dt><span class="es">Áreas</span><span class="en">Units</span></dt><dd><span class="es">Telecom, Préstamos, Tarjeta de crédito</span><span class="en">Telecom, Loans, Credit card</span></dd></div>
+      <div><dt><span class="es">Plataforma</span><span class="en">Platform</span></dt><dd><span class="es">App móvil</span><span class="en">Mobile app</span></dd></div>
+      <div><dt><span class="es">Fecha</span><span class="en">Date</span></dt><dd><span class="es">Abril 2025</span><span class="en">April 2025</span></dd></div>
+    </dl>
+  </div></section>
+  <div class="cover"><div class="in"><img loading="lazy" decoding="async" data-par src="img/cover_pago.webp" alt="Saldos y pagos con selector por producto"></div></div>
+  <section class="tldr"><div class="wrap"><div class="tg4"><div><span class="tl"><span class="es">Problema</span><span class="en">Problem</span></span><p class="es">Había que pagar todo junto: no se podía pagar por producto ni elegir qué pagar.</p><p class="en">Users had to pay everything together: no paying per product, no choosing what to pay.</p></div><div><span class="tl"><span class="es">Mi rol</span><span class="en">My role</span></span><p class="es">Product Designer: requerimientos de tres áreas, navegación, flujos y estados.</p><p class="en">Product Designer: requirements from three units, navigation, flows and states.</p></div><div><span class="tl"><span class="es">Qué hice</span><span class="en">What I did</span></span><p class="es">Saldos separados con selector, una pantalla para cualquier combinación de cuenta, estados por situación y formas de pago.</p><p class="en">Separate balances with a selector, one screen for any account combination, situation-based states and payment methods.</p></div><div><span class="tl"><span class="es">Resultado</span><span class="en">Outcome</span></span><p class="es">El usuario decide qué pagar y cuándo, y la estructura escala a nuevos productos financieros.</p><p class="en">Users decide what to pay and when, and the structure scales to new financial products.</p></div></div></div></section>
+
+  <section class="sec"><div class="wrap">
+    <div class="two">
+      <h2 class="es">Antes y <i class="it">después</i></h2><h2 class="en">Before and <i class="it">after</i></h2>
+      <div class="bd"><p class="es">El flujo anterior mostraba un solo monto. Si el usuario pagaba menos, una regla aplicaba primero el dinero al paquete y el resto al préstamo, sin que él lo eligiera. La propuesta separa los saldos por producto, con una casilla para cada uno y un total que se ajusta a lo que el usuario decide.</p><p class="en">The old flow showed a single amount. If users paid less, a rule applied the money to the package first and the rest to the loan, without their choice. The proposal splits balances by product, with a checkbox for each and a total that follows what the user decides.</p></div>
+    </div>
+    <div class="ba">
+      <div class="col">
+        <span class="tagb"><span class="es">Antes</span><span class="en">Before</span></span>
+        <div class="pair">
+          <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/p_old_spei.webp" alt="Monto único a pagar"></div><figcaption><span class="es">Un monto único y una regla de aplicación que el usuario no controla</span><span class="en">A single amount and an allocation rule users don't control</span></figcaption></figure>
+          <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/p_old_ok.webp" alt="Pago del total"></div><figcaption><span class="es">El pago se confirma como un todo</span><span class="en">Payment is confirmed as one lump</span></figcaption></figure>
+        </div>
+      </div>
+      <div class="col now">
+        <span class="tagb"><span class="es">Ahora</span><span class="en">Now</span></span>
+        <div class="pair">
+          <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/p_new_sel.webp" alt="Saldos por producto"></div><figcaption><span class="es">Saldos separados con una casilla por producto</span><span class="en">Separate balances with one checkbox per product</span></figcaption></figure>
+          <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/p_new_none.webp" alt="Total según lo elegido"></div><figcaption><span class="es">El total se ajusta a lo que el usuario elige</span><span class="en">The total follows the user's choice</span></figcaption></figure>
+        </div>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="sec" style="padding-top:0"><div class="wrap">
+    <div class="sim">
+      <div>
+        <h3 class="es">Pruébalo</h3><h3 class="en">Try it</h3>
+        <p class="q es">Un usuario con los tres productos. Cambia entre antes y ahora y elige qué pagar.</p>
+        <p class="q en">A user with all three products. Switch between before and now and choose what to pay.</p>
+        <div class="tabs" role="tablist" id="pmode" style="margin-top:0;margin-bottom:12px">
+          <button role="tab" aria-selected="false" data-m="before"><span class="es">Antes</span><span class="en">Before</span></button>
+          <button role="tab" aria-selected="true" data-m="now"><span class="es">Ahora</span><span class="en">Now</span></button>
+        </div>
+        <label class="tg"><span><span class="es">Tu plan y adicionales</span><span class="en">Your plan and add-ons</span> · $899</span><input type="checkbox" class="pi" data-a="899" checked><span class="sw"></span></label>
+        <label class="tg"><span><span class="es">Préstamo Totalplay</span><span class="en">Totalplay loan</span> · $1,250</span><input type="checkbox" class="pi" data-a="1250"><span class="sw"></span></label>
+        <label class="tg"><span><span class="es">Tarjeta de crédito</span><span class="en">Credit card</span> · $2,340</span><input type="checkbox" class="pi" data-a="2340"><span class="sw"></span></label>
+        <p class="cap" style="margin-top:10px"><span class="es">Montos de ejemplo.</span><span class="en">Sample amounts.</span></p>
+      </div>
+      <div class="out" id="out" aria-live="polite"></div>
+    </div>
+  </div></section>
+
+  <section class="sec alt"><div class="wrap">
+    <div class="two">
+      <h2 class="es">Un estado para <i class="it">cada situación</i></h2><h2 class="en">A state for <i class="it">every situation</i></h2>
+      <div class="bd"><p class="es">Separar los saldos obligó a resolver cada combinación de cuenta. Cada estado dice qué pasa con la cuenta y qué le conviene pagar al usuario.</p><p class="en">Splitting balances meant solving every account combination. Each state says what's happening with the account and what the user should pay.</p></div>
+    </div>
+    <div class="stp" role="tablist" data-stp="pago" style="margin-top:clamp(28px,3vw,44px)">
+      <button role="tab" aria-selected="true" data-p="q1"><b><span class="es">Pronto pago</span><span class="en">Early pay</span></b><span class="es">Precio con descuento</span><span class="en">Discounted price</span></button>
+      <button role="tab" aria-selected="false" data-p="q2"><b><span class="es">Vencido</span><span class="en">Overdue</span></b><span class="es">Servicio suspendido</span><span class="en">Service suspended</span></button>
+      <button role="tab" aria-selected="false" data-p="q3"><b><span class="es">Al día</span><span class="en">Up to date</span></b><span class="es">Sin saldo pendiente</span><span class="en">No balance due</span></button>
+      <button role="tab" aria-selected="false" data-p="q4"><b><span class="es">Cancelado</span><span class="en">Cancelled</span></b><span class="es">Servicio cancelado con adeudo</span><span class="en">Cancelled with debt</span></button>
+    </div>
+    <div class="panel on" id="q1">
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/p_new_sel.webp" alt="Pronto pago"></div></figure>
+      <div class="txt"><p class="es">Cada saldo se etiqueta según lo que significa para el usuario: "Precio pronto pago" en el plan y "Pago para no pagar intereses" en el préstamo. El usuario entiende por qué le conviene pagar cada uno.</p><p class="en">Each balance is labeled by what it means to the user: "Early-pay price" on the plan and "Payment to avoid interest" on the loan. Users understand why each one is worth paying.</p></div>
+    </div>
+    <div class="panel" id="q2">
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/p_st_vencido.webp" alt="Saldo vencido"></div></figure>
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/p_st_cta_venc.webp" alt="Estado de cuenta vencido"></div></figure>
+      <div class="txt"><p class="es">Con saldo vencido, un aviso explica que el servicio está suspendido y cómo reactivarlo, sin culpar al usuario.</p><p class="en">With an overdue balance, a notice explains the service is suspended and how to restore it, without blaming the user.</p></div>
+    </div>
+    <div class="panel" id="q3">
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/p_st_aldia.webp" alt="Saldo al día"></div></figure>
+      <div class="txt"><p class="es">Cuando un producto está al día, se muestra en $0 y deshabilitado: queda claro que no hay nada pendiente, sin esconderlo.</p><p class="en">When a product is up to date, it shows $0 and disabled: it's clear nothing is due, without hiding it.</p></div>
+    </div>
+    <div class="panel" id="q4">
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/p_st_cancel.webp" alt="Servicio cancelado con adeudo"></div></figure>
+      <div class="txt"><p class="es">El caso límite: el usuario canceló su internet pero aún debe el préstamo. La pantalla lo explica y le permite pagar solo lo que queda, para mantener su cuenta al corriente.</p><p class="en">The edge case: the user cancelled internet but still owes the loan. The screen explains it and lets them pay only what remains, to keep the account current.</p></div>
+    </div>
+  </div></section>
+
+  <section class="sec">
+    <div class="wrap two">
+      <h2 class="es">Todas las formas <i class="it">de pagar</i></h2><h2 class="en">Every way <i class="it">to pay</i></h2>
+      <div class="bd"><p class="es">Después de elegir qué pagar, el usuario elige cómo: Banco Azteca desde la app, SPEI, efectivo en tiendas, sucursal bancaria o tarjetas guardadas. Cada método dice cuánto tarda en reflejarse.</p><p class="en">After choosing what to pay, users choose how: Banco Azteca in-app, SPEI, cash at stores, bank branch or saved cards. Each method says how long it takes to post.</p></div>
+    </div>
+    <div class="wrap railh"><span class="hint"><span class="es">Desliza para ver más · toca una pantalla para ampliarla</span><span class="en">Swipe for more · tap a screen to enlarge</span></span><div class="nb"><button type="button" data-rb="r3" data-d="-1" aria-label="Anterior">←</button><button type="button" data-rb="r3" data-d="1" aria-label="Siguiente">→</button></div></div>
+    <div class="rail" id="r3" data-drag>
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/p_f_formas.webp" alt="Formas de pago"></div><figcaption><span class="es">Métodos agrupados por tipo</span><span class="en">Methods grouped by type</span></figcaption></figure>
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/p_f_spei.webp" alt="Pago con SPEI"></div><figcaption><span class="es">SPEI paso a paso, con CLABE para copiar</span><span class="en">Step-by-step SPEI, with a copyable CLABE</span></figcaption></figure>
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/p_f_cash.webp" alt="Pago en efectivo"></div><figcaption><span class="es">Efectivo con referencia y comercios</span><span class="en">Cash with reference and stores</span></figcaption></figure>
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/p_f_suc.webp" alt="Pago en sucursal"></div><figcaption><span class="es">Referencias por banco</span><span class="en">References by bank</span></figcaption></figure>
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/p_f_cvv.webp" alt="CVV"></div><figcaption><span class="es">Tarjeta guardada con CVV</span><span class="en">Saved card with CVV</span></figcaption></figure>
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/p_ok_liq.webp" alt="Saldo liquidado"></div><figcaption><span class="es">Confirmación de saldo liquidado</span><span class="en">Balance settled confirmation</span></figcaption></figure>
+    </div>
+  </section>
+
+  <section class="sec alt"><div class="wrap">
+    <div class="two">
+      <h2 class="es">Decisiones <i class="it">clave</i></h2><h2 class="en">Key <i class="it">decisions</i></h2>
+      <div class="bd"><p class="es">Consolidé los requerimientos de Telecom, Préstamos y Tarjeta de crédito; mapeé necesidades compartidas, restricciones y combinaciones de cuenta, y definí la navegación.</p><p class="en">I consolidated requirements from Telecom, Loans and Credit Card; mapped shared needs, constraints and account combinations, and defined navigation.</p>
+      <ul class="es">
+        <li>Pasar de un pago único por el total a saldos separados por producto, con una casilla para decidir qué pagar.</li>
+        <li>Una sola pantalla flexible para cualquier combinación de productos, en lugar de un destino por combinación.</li>
+        <li>"Elige otro monto" en el detalle de cada producto, para que el total combinado siempre sea claro.</li>
+        <li>Ruteo por tipo de cuenta: quien solo tiene telecom va directo a su estado de cuenta, sin pasos de más.</li>
+        <li>Recuperar el acceso a estados de cuenta anteriores de telecom.</li>
+      </ul><ul class="en">
+        <li>Moving from a single payment for the total to separate balances per product, with a checkbox to choose what to pay.</li>
+        <li>One flexible screen for any product combination, instead of one destination per combination.</li>
+        <li>"Choose another amount" in each product's detail, so the combined total always stays clear.</li>
+        <li>Routing by account type: telecom-only users go straight to their statement, no extra steps.</li>
+        <li>Restored access to past telecom statements.</li>
+      </ul></div>
+    </div>
+    <div class="map" data-z><img loading="lazy" decoding="async" src="img/map_pago.webp" alt="User flow del pago unificado"><span class="z"><span class="es">Explorar el flujo</span><span class="en">Explore the flow</span></span></div>
+    <p class="cap es">User flow completo: Telco en mora, pronto pago, precio de lista, sin saldo pendiente, cuenta cancelada con deuda, pago por SPEI, sucursal y tiendas, y flujo de consulta.</p>
+    <p class="cap en">Full user flow: overdue telecom, early payment, list price, no balance due, cancelled account with debt, payment via SPEI, branch and stores, and lookup flow.</p>
+  </div></section>
+
+  <section class="sec"><div class="wrap two">
+    <h2 class="es"><i class="it">Resultado</i></h2><h2 class="en"><i class="it">Outcome</i></h2>
+    <div class="bd"><p class="es">El usuario recupera el control: ve cuánto debe de cada producto y decide qué pagar y cuándo, en vez de enfrentarse a un total que no siempre puede cubrir. Además, la estructura escala a nuevos productos financieros sin rediseñar la navegación.</p><p class="en">Users get control back: they see what they owe on each product and decide what to pay and when, instead of facing a total they can't always cover. And the structure scales to new financial products without reworking navigation.</p></div>
+  </div></section>
+  <section class="next"><div class="wrap"><a href="#tarjetas" data-c="Siguiente|Next"><small><span class="es">Siguiente proyecto</span><span class="en">Next project</span></small><h3 class="es">Módulo de tarjetas →</h3><h3 class="en">Card module →</h3></a></div></section>
+</article>
+
+<!-- ===================== TARJETAS ===================== -->
+<article id="v-tarjetas" class="view" hidden>
+  <section class="ch"><div class="wrap">
+    <a class="back" href="#trabajo"><span class="a">←</span><span class="es">Todos los proyectos</span><span class="en">All work</span></a>
+    <p class="k">Totalplay · <span class="es">Pagos</span><span class="en">Payments</span></p>
+    <h1 class="es">Módulo de <i class="it">tarjetas</i></h1><h1 class="en">Card <i class="it">module</i></h1>
+    <p class="lead es">Las tarjetas guardadas no tenían la información de facturación completa y eso provocaba rechazos en el procesador de pagos. Agregar y mantener una tarjeta también era confuso. Lo resolví como sistema: un módulo reutilizable para todos los productos y puntos de entrada.</p>
+    <p class="lead en">Saved cards were missing billing information, causing declines at the payment processor, and adding or maintaining a card was confusing. I solved it as a system: one reusable module for every product and entry point.</p>
+    <dl class="meta">
+      <div><dt><span class="es">Rol</span><span class="en">Role</span></dt><dd><span class="es">De investigación a UI final</span><span class="en">Research to final UI</span></dd></div>
+      <div><dt><span class="es">Con</span><span class="en">With</span></dt><dd>UX Strategist, Manager</dd></div>
+      <div><dt><span class="es">Contextos</span><span class="en">Contexts</span></dt><dd><span class="es">Marketplace y Telco</span><span class="en">Marketplace &amp; Telco</span></dd></div>
+      <div><dt><span class="es">Plataforma</span><span class="en">Platform</span></dt><dd>iOS · Android</dd></div>
+    </dl>
+  </div></section>
+  <div class="cover"><div class="in"><img loading="lazy" decoding="async" data-par src="img/cover_tarjetas.webp" alt="Tarjeta vencida, métodos de pago y agregar tarjeta"></div></div>
+  <section class="tldr"><div class="wrap"><div class="tg4"><div><span class="tl"><span class="es">Problema</span><span class="en">Problem</span></span><p class="es">Tarjetas guardadas sin datos de facturación completos provocaban rechazos en el procesador de pagos.</p><p class="en">Saved cards missing billing data caused declines at the payment processor.</p></div><div><span class="tl"><span class="es">Mi rol</span><span class="en">My role</span></span><p class="es">De investigación a UI final, con un UX Strategist y un Manager.</p><p class="en">Research to final UI, with a UX Strategist and a Manager.</p></div><div><span class="tl"><span class="es">Qué hice</span><span class="en">What I did</span></span><p class="es">Un módulo reutilizable para tres checkouts y telecom: agregar, actualizar, vencida, validación y rechazos traducidos.</p><p class="en">One reusable module for three checkouts and telecom: add, update, expired, validation and translated declines.</p></div><div><span class="tl"><span class="es">Resultado</span><span class="en">Outcome</span></span><p class="es">+20% tareas completadas, +25% datos de facturación completos y −15% fallos de pago.</p><p class="en">+20% task completion, +25% billing data completeness and −15% payment failures.</p></div></div></div></section>
+
+  <section class="sec"><div class="wrap">
+    <div class="two">
+      <h2 class="es">Un módulo, <i class="it">cuatro</i> contextos</h2><h2 class="en">One module, <i class="it">four</i> contexts</h2>
+      <div class="bd"><p class="es">El mismo módulo se diseñó para tres modelos de checkout del marketplace y para el pago de estado de cuenta de telecom. En todos cubre los mismos casos. Toca cada caso para ver cómo lo resuelve.</p><p class="en">The same module was designed for three marketplace checkout models and for telecom statement payment. Every one covers the same cases. Tap each case to see how it's handled.</p>
+      <div class="ctx"><span>Single checkout</span><span class="es">Checkout progresivo</span><span class="en">Progressive checkout</span><span>One-click checkout</span><span class="es">Pago de estado de cuenta</span><span class="en">Statement payment</span></div></div>
+    </div>
+    <div class="states" id="states">
+      <button type="button" aria-pressed="true"><b><span class="es">Nueva</span><span class="en">New</span></b><span class="es">Agregar una tarjeta con vista previa en vivo</span><span class="en">Add a card with a live preview</span></button>
+      <button type="button" aria-pressed="false"><b><span class="es">Incompleta</span><span class="en">Incomplete</span></b><span class="es">"Actualiza tus datos" antes de que falle el pago</span><span class="en">"Update your details" before payment fails</span></button>
+      <button type="button" aria-pressed="false"><b><span class="es">Vencida</span><span class="en">Expired</span></b><span class="es">Actualizar sin volver a capturar todo</span><span class="en">Update without re-entering everything</span></button>
+      <button type="button" aria-pressed="false"><b><span class="es">Validación</span><span class="en">Validation</span></b><span class="es">Errores claros, campo por campo</span><span class="en">Clear errors, field by field</span></button>
+    </div>
+    <div class="panel on" id="sp" style="justify-content:center">
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" id="spI" src="img/t_nueva.webp" alt="Pantalla del módulo"></div></figure>
+      <div class="txt" id="spT"></div>
+      <img loading="lazy" decoding="async" id="st0" src="img/t_nueva.webp" alt="" hidden><img loading="lazy" decoding="async" id="st1" src="img/t_metodos.webp" alt="" hidden><img loading="lazy" decoding="async" id="st2" src="img/t_vencida.webp" alt="" hidden><img loading="lazy" decoding="async" id="st3" src="img/t_fecha.webp" alt="" hidden>
+    </div>
+  </div></section>
+
+  <section class="sec alt">
+    <div class="wrap two">
+      <h2 class="es">Ayuda en el <i class="it">momento justo</i></h2><h2 class="en">Help at the <i class="it">right moment</i></h2>
+      <div class="bd"><p class="es">Los datos incompletos no eran descuido del usuario: el formulario no le decía qué necesitaba ni dónde encontrarlo. Cada campo ahora se explica solo.</p><p class="en">Incomplete data wasn't user carelessness: the form never said what it needed or where to find it. Every field now explains itself.</p></div>
+    </div>
+    <div class="wrap railh"><span class="hint"><span class="es">Desliza para ver más · toca una pantalla para ampliarla</span><span class="en">Swipe for more · tap a screen to enlarge</span></span><div class="nb"><button type="button" data-rb="r4" data-d="-1" aria-label="Anterior">←</button><button type="button" data-rb="r4" data-d="1" aria-label="Siguiente">→</button></div></div>
+    <div class="rail" id="r4" data-drag>
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/t_tips.webp" alt="Tooltips por campo"></div><figcaption><span class="es">Tooltips que explican cada campo</span><span class="en">Tooltips that explain each field</span></figcaption></figure>
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/t_cvvback.webp" alt="Reverso de la tarjeta para el CVV"></div><figcaption><span class="es">La tarjeta gira para mostrar dónde está el CVV</span><span class="en">The card flips to show where the CVV is</span></figcaption></figure>
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/t_direcciones.webp" alt="Direcciones guardadas"></div><figcaption><span class="es">Direcciones de facturación guardadas para reutilizar</span><span class="en">Saved billing addresses to reuse</span></figcaption></figure>
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/t_domicilio.webp" alt="Domicilio de la tarjeta"></div><figcaption><span class="es">Domicilio de facturación con obligatorios claros</span><span class="en">Billing address with clear required fields</span></figcaption></figure>
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/t_pais.webp" alt="Selector de país"></div><figcaption><span class="es">Selector de país para tarjetas extranjeras</span><span class="en">Country picker for foreign cards</span></figcaption></figure>
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/t_domicilia.webp" alt="Domiciliación"></div><figcaption><span class="es">Domiciliación al guardar la tarjeta</span><span class="en">Auto-pay when saving the card</span></figcaption></figure>
+    </div>
+  </section>
+
+  <section class="sec"><div class="wrap">
+    <div class="two">
+      <h2 class="es">Rechazos en <i class="it">lenguaje humano</i></h2><h2 class="en">Declines in <i class="it">human language</i></h2>
+      <div class="bd"><p class="es">Cuando el procesador rechaza una tarjeta, un "error de pago" genérico no ayuda a corregir nada. Cada respuesta se traduce al campo exacto que hay que revisar, marcado en rojo.</p><p class="en">When the processor declines a card, a generic "payment error" fixes nothing. Each response is translated to the exact field to check, highlighted in red.</p></div>
+    </div>
+    <div class="sgrid s4">
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/t_cvverr.webp" alt="CVV incorrecto"></div><figcaption><b><span class="es">CVV incorrecto</span><span class="en">Wrong CVV</span></b><span class="es">Señala el código y pide revisarlo.</span><span class="en">Points to the code and asks to check it.</span></figcaption></figure>
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/t_nomerr.webp" alt="Nombre incorrecto"></div><figcaption><b><span class="es">Titular incorrecto</span><span class="en">Wrong cardholder</span></b><span class="es">"Como viene en la tarjeta", en el campo.</span><span class="en">"As shown on the card", right in the field.</span></figcaption></figure>
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/t_direrr.webp" alt="Dirección no coincide"></div><figcaption><b><span class="es">Dirección no coincide</span><span class="en">Address mismatch</span></b><span class="es">La causa original de los rechazos, ahora visible.</span><span class="en">The original cause of declines, now visible.</span></figcaption></figure>
+      <figure class="f"><div class="ph" data-z><img loading="lazy" decoding="async" src="img/t_generr.webp" alt="Error genérico"></div><figcaption><b><span class="es">Error del sistema</span><span class="en">System error</span></b><span class="es">Sin culpar al usuario, con reintento.</span><span class="en">No blame on the user, with retry.</span></figcaption></figure>
+    </div>
+  </div></section>
+
+  <section class="sec alt"><div class="wrap">
+    <div class="two">
+      <h2 class="es">El <i class="it">archivo</i></h2><h2 class="en">The <i class="it">file</i></h2>
+      <div class="bd"><p class="es">Flujos por tipo de checkout, prototipo del happy path, componentes, documentación y versiones iOS y Android. Llevé el proceso con un UX Strategist y un Manager: benchmark, pruebas con usuarios del flujo existente, journey map, arquitectura de información, prototipos y UI.</p><p class="en">Flows per checkout type, happy-path prototype, components, documentation and iOS and Android versions. I ran it with a UX Strategist and a Manager: benchmarking, user testing of the existing flow, journey mapping, information architecture, prototypes and UI.</p></div>
+    </div>
+    <div class="map" data-z><img loading="lazy" decoding="async" src="img/map_tarjetas.webp" alt="Archivo del módulo"><span class="z"><span class="es">Explorar el archivo</span><span class="en">Explore the file</span></span></div>
+  </div></section>
+
+  <section class="sec"><div class="wrap">
+    <span class="lbl"><span class="es">Resultados</span><span class="en">Results</span></span>
+    <div class="res">
+      <div><b data-n="20" data-p="+" data-s="%">+20%</b><span class="es">tareas de tarjeta completadas</span><span class="en">card task completion</span></div>
+      <div><b data-n="25" data-p="+" data-s="%">+25%</b><span class="es">datos de facturación completos</span><span class="en">billing data completeness</span></div>
+      <div><b data-n="15" data-p="−" data-s="%">−15%</b><span class="es">fallos de pago por datos incompletos</span><span class="en">payment failures from incomplete data</span></div>
+    </div>
+  </div></section>
+  <section class="next"><div class="wrap"><a href="#mitty" data-c="Siguiente|Next"><small><span class="es">Siguiente proyecto</span><span class="en">Next project</span></small><h3>Mitty →</h3></a></div></section>
+</article>
+
+<!-- ===================== MITTY ===================== -->
+<article id="v-mitty" class="view" hidden>
+  <section class="ch"><div class="wrap">
+    <a class="back" href="#trabajo"><span class="a">←</span><span class="es">Todos los proyectos</span><span class="en">All work</span></a>
+    <p class="k">Totalplay · <span class="es">IA conversacional</span><span class="en">Conversational AI</span></p>
+    <h1>Mitty</h1>
+    <p class="lead es">Para encontrar contenido, gestionar servicios o resolver un problema, el usuario recorría varias secciones. El asistente existente conversaba, pero vivía aparte de la interfaz. La visión: un agente que anticipa necesidades y mueve la interfaz por el usuario.</p>
+    <p class="lead en">Finding content, managing services or solving an issue meant moving through several sections. The existing assistant could chat, but lived apart from the interface. The vision: an agent that anticipates needs and moves the interface for the user.</p>
+  </div></section>
+  <section class="tldr"><div class="wrap"><div class="tg4"><div><span class="tl"><span class="es">Problema</span><span class="en">Problem</span></span><p class="es">El asistente conversaba, pero vivía aparte de la interfaz: el usuario seguía navegando solo.</p><p class="en">The assistant could chat, but lived apart from the interface: users still navigated alone.</p></div><div><span class="tl"><span class="es">Mi rol</span><span class="en">My role</span></span><p class="es">Diseño de la visión, los principios y el prototipo, en equipo.</p><p class="en">Designing the vision, principles and prototype, as part of a team.</p></div><div><span class="tl"><span class="es">Qué hice</span><span class="en">What I did</span></span><p class="es">Cinco principios, cuatro escenarios explorados, prototipo de compras y estados visibles del agente.</p><p class="en">Five principles, four scenarios explored, a shopping prototype and visible agent states.</p></div><div><span class="tl"><span class="es">Resultado</span><span class="en">Outcome</span></span><p class="es">Una visión exploratoria del agente, llevada a prototipo en el escenario de compras.</p><p class="en">An exploratory agent vision, prototyped in the shopping scenario.</p></div></div></div></section>
+  <section class="sec" style="padding-top:0"><div class="wrap">
+    <div class="sim" style="align-items:center">
+      <div class="orb" id="orb" data-s="listening" aria-hidden="true"><div class="r b"></div><div class="r"></div><div class="c"><div class="bars"><i></i><i></i><i></i><i></i></div></div></div>
+      <div>
+        <h3 class="es">Estados visibles del agente</h3><h3 class="en">Visible agent states</h3>
+        <p class="q es">Para generar confianza, el usuario siempre sabe qué está haciendo Mitty. Toca cada estado.</p>
+        <p class="q en">To build trust, users always know what Mitty is doing. Tap each state.</p>
+        <div class="tabs" role="tablist" id="mt">
+          <button role="tab" aria-selected="true" data-s="listening"><span class="es">Escuchando</span><span class="en">Listening</span></button>
+          <button role="tab" aria-selected="false" data-s="thinking"><span class="es">Pensando</span><span class="en">Thinking</span></button>
+          <button role="tab" aria-selected="false" data-s="speaking"><span class="es">Hablando</span><span class="en">Speaking</span></button>
+          <button role="tab" aria-selected="false" data-s="done"><span class="es">Completado</span><span class="en">Done</span></button>
+        </div>
+        <p id="mtT" style="margin-top:18px;color:var(--soft)"></p>
+      </div>
+    </div>
+  </div></section>
+  <section class="sec alt"><div class="wrap two">
+    <h2 class="es">Principios</h2><h2 class="en">Principles</h2>
+    <div class="bd">
+      <p class="es">Proactividad, personalización, continuidad omnicanal, descubrimiento y resolución, y comunicación humana. Cada interacción se evaluó por el valor real que da al usuario, no solo por la meta de negocio.</p>
+      <p class="en">Proactivity, personalization, omnichannel continuity, discovery and resolution, and human communication. Every interaction was judged by real user value, not only the business goal.</p>
+      <p class="es">Exploramos entretenimiento, gestión de servicios, soporte y compras, y llevamos Compras a prototipo: el usuario pide un producto por voz o texto, ve resultados en el home y los refina con chips. Banners de contexto y badges de recomendación sostienen la confianza.</p>
+      <p class="en">We explored entertainment, service management, support and shopping, and prototyped Shopping: users ask for a product by voice or text, see results on the home screen and refine them with chips. Context banners and recommendation badges build trust.</p>
+    </div>
+  </div></section>
+  <section class="next"><div class="wrap"><a href="#debito" data-c="Siguiente|Next"><small><span class="es">Siguiente proyecto</span><span class="en">Next project</span></small><h3 class="es">Débito digital →</h3><h3 class="en">Digital debit →</h3></a></div></section>
+</article>
+
+<style>
+#contacto{border-top:1px solid var(--line);padding-top:clamp(64px,9vw,140px);position:relative;overflow:hidden}
+#contacto::before{content:"";position:absolute;left:50%;bottom:-40vw;width:90vw;height:60vw;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(139,92,246,.35),rgba(139,92,246,0));pointer-events:none}
+#contacto .k{color:var(--mute);font-size:15px;margin-bottom:20px;position:relative}
+#mail{display:inline-block;background:none;border:0;padding:0;cursor:pointer;text-decoration:none;color:var(--ink);text-align:left;font-family:var(--serif);font-weight:700;font-size:clamp(38px,8vw,132px);line-height:.95;letter-spacing:-0.05em;position:relative;word-break:break-word}
+#mail .u{background:linear-gradient(currentColor,currentColor) 0 100%/0 2px no-repeat;transition:background-size .5s}
+#mail:hover .u{background-size:100% 2px}
+#mail:hover{color:var(--v1)}
+.links{display:flex;flex-wrap:wrap;gap:12px;margin-top:clamp(32px,4vw,56px);position:relative}
+footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-block:28px clamp(28px,3vw,40px);margin-top:clamp(64px,8vw,120px);border-top:1px solid var(--line);color:var(--mute);font-size:14px;position:relative}
+footer a{color:var(--mute);text-decoration:none}
+footer a:hover{color:var(--ink)}
+</style>
+<section id="contacto"><div class="wrap">
+  <p class="k"><span class="es">¿Tienes un producto complejo? Hablemos.</span><span class="en">Got a complex product? Let's talk.</span></p>
+  <a id="mail" href="mailto:clau.uxdesign@gmail.com" data-c="Escribir|Email"><span class="u">clau.uxdesign</span><br><span class="u">@gmail.com</span></a>
+  <button type="button" id="copyMail" class="mag line" style="margin-top:20px"><span class="es">Copiar correo</span><span class="en">Copy email</span></button>
+  <div class="links">
+    <a class="mag solid" href="https://www.linkedin.com/in/claudia-garcia-montoya/" data-mag>LinkedIn ↗</a>
+    <a class="mag line" href="https://cal.com/claudia-montoya" data-mag><span class="es">Agendar una llamada</span><span class="en">Book a call</span> ↗</a>
+    <a class="mag line" href="https://www.behance.net/claudia-montoya" data-mag>Behance ↗</a>
+    <a class="mag line" href="https://medium.com/@clau.design" data-mag>Medium ↗</a>
+  </div>
+  <footer><span>© 2026 Claudia Montoya</span><a href="#inicio"><span class="es">Volver arriba ↑</span><span class="en">Back to top ↑</span></a></footer>
+</div></section>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const root=document.documentElement;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fine=matchMedia('(pointer: fine)').matches;
+const L=()=>root.lang;
+const t=(es,en)=>L()==='en'?en:es;
+
+/* language */
+const bEs=$('#bEs'),bEn=$('#bEn');
+const setL=l=>{root.lang=l;bEs.setAttribute('aria-pressed',l==='es');bEn.setAttribute('aria-pressed',l==='en');try{localStorage.setItem('lang',l)}catch(e){}renderRoute();renderStates(sc);renderMitty(ms);words();marq();lbAria()};
+let saved=null;try{saved=localStorage.getItem('lang')}catch(e){}
+root.lang=saved||((navigator.language||'es').toLowerCase().startsWith('es')?'es':'en');
+bEs.addEventListener('click',()=>setL('es'));bEn.addEventListener('click',()=>setL('en'));
+
+/* marquee */
+const mqW={es:['Fintech','Diseño de producto','Onboarding','Verificación de identidad','Pagos','Design systems','Investigación UX','Arquitectura de información','IA conversacional','Prototipado'],en:['Fintech','Product design','Onboarding','Identity verification','Payments','Design systems','UX research','Information architecture','Conversational AI','Prototyping']};
+const marq=()=>{const h=mqW[L()==='en'?'en':'es'].map((w,i)=>`<span class="${i%3===1?'g':''}">${w}</span><span>✦</span>`).join('');$('#mq').innerHTML=h+h};
+
+/* toast */
+const toast=$('#toast');let tt;
+const say=m=>{toast.textContent=m;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),2200)};
+
+/* cursor */
+const cur=$('#cur'),curT=$('#curT');
+let cx=innerWidth/2,cy=innerHeight/2,tx=cx,ty=cy;
+if(fine&&!RM){root.classList.add('cc');
+  addEventListener('mousemove',e=>{tx=e.clientX;ty=e.clientY});
+  const loop=()=>{cx+=(tx-cx)*.22;cy+=(ty-cy)*.22;cur.style.transform=`translate(${cx}px,${cy}px)`;requestAnimationFrame(loop)};loop();
+  document.addEventListener('mouseover',e=>{const el=e.target.closest('[data-c],[data-z]');if(el){const c=el.dataset.c?el.dataset.c.split('|'):['Zoom','Zoom'];curT.textContent=t(c[0],c[1]||c[0]);cur.classList.add('big')}});
+  document.addEventListener('mouseout',e=>{const el=e.target.closest('[data-c],[data-z]');if(el&&!el.contains(e.relatedTarget))cur.classList.remove('big')});
+}
+
+/* magnetic */
+if(fine&&!RM)$$('[data-mag]').forEach(b=>{
+  b.addEventListener('mousemove',e=>{const r=b.getBoundingClientRect();b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.25}px,${(e.clientY-r.top-r.height/2)*.35}px)`});
+  b.addEventListener('mouseleave',()=>b.style.transform='');
+});
+
+/* hero glow follows mouse */
+const hero=$('.hero');
+if(fine&&!RM)hero.addEventListener('mousemove',e=>{hero.style.setProperty('--mx',(e.clientX/innerWidth-.5)*-60+'px');hero.style.setProperty('--my',(e.clientY/innerHeight-.5)*-60+'px')});
+
+/* project hover preview */
+const pv=$('#pv'),pvI=$('#pvI');let px=0,py=0,qx=0,qy=0,pon=false;
+if(fine){
+  $$('.idx a').forEach(a=>{
+    a.addEventListener('mouseenter',()=>{pvI.src=a.querySelector('.th img').src;pv.classList.add('on');pon=true});
+    a.addEventListener('mouseleave',()=>{pv.classList.remove('on');pon=false});
+    a.addEventListener('mousemove',e=>{qx=e.clientX+240;qy=e.clientY});
+  });
+  const pl=()=>{px+=(qx-px)*.12;py+=(qy-py)*.12;pv.style.left=px+'px';pv.style.top=py+'px';requestAnimationFrame(pl)};pl();
+}
+
+/* words highlight on scroll */
+const words=()=>{$$('[data-words]').forEach(p=>{if(!p.dataset.done){p.innerHTML=p.textContent.split(' ').map(w=>`<span class="w">${w}</span>`).join(' ');p.dataset.done=1}});onScroll()};
+
+/* count up */
+const io=new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting)return;const b=en.target;io.unobserve(b);if(RM)return;const n=+b.dataset.n,p=b.dataset.p||'',s=b.dataset.s||'';const t0=performance.now();const st=now=>{const k=Math.min(1,(now-t0)/1200),e=1-Math.pow(1-k,3);b.textContent=p+Math.round(n*e)+s;if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}),{threshold:.6});
+$$('[data-n]').forEach(b=>io.observe(b));
+
+/* scroll: progress bar, words, parallax */
+const bar=$('#bar');
+const onScroll=()=>{
+  const h=document.documentElement.scrollHeight-innerHeight;bar.style.width=(h>0?scrollY/h*100:0)+'%';
+  $$('[data-words]').forEach(p=>{if(p.offsetParent===null)return;const ws=p.querySelectorAll('.w');const r=p.getBoundingClientRect();const k=Math.max(0,Math.min(1,(innerHeight*.85-r.top)/(r.height+innerHeight*.35)));const on=RM?ws.length:Math.round(k*ws.length);ws.forEach((w,i)=>w.classList.toggle('on',i<on))});
+  if(!RM)$$('[data-par]').forEach(im=>{if(im.offsetParent===null)return;const r=im.parentElement.getBoundingClientRect();const k=(r.top+r.height/2-innerHeight/2)/innerHeight;im.style.transform=`scale(1.08) translateY(${k*-40}px)`});
+};
+addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);
+
+/* routing */
+const cases=['debito','pago-unificado','tarjetas','mitty'],home=$('#home');
+const route=()=>{const h=location.hash.slice(1),isC=cases.includes(h);home.hidden=isC;cases.forEach(c=>$('#v-'+c).hidden=c!==h);
+  if(isC)scrollTo(0,0);else if(h){const el=document.getElementById(h);if(el)el.scrollIntoView()}else scrollTo(0,0);
+  pv.classList.remove('on');cur.classList.remove('big');const wl=document.querySelector('header.nav nav a[href="#trabajo"]');isC?wl.setAttribute('aria-current','page'):wl.removeAttribute('aria-current');setTimeout(onScroll,30)};
+addEventListener('hashchange',route);
+
+/* stepper */
+$$('[data-stp] button').forEach(b=>b.addEventListener('click',()=>{const g=b.parentElement;g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  const ids=[...g.querySelectorAll('button')].map(x=>x.dataset.p);ids.forEach(id=>$('#'+id).classList.toggle('on',id===b.dataset.p))}));
+
+/* arrow keys on tablists */
+$$('[role=tablist]').forEach(tl=>tl.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;const bs=[...tl.querySelectorAll('[role=tab]')];let i=bs.indexOf(document.activeElement);if(i<0)return;e.preventDefault();i=e.key==='Home'?0:e.key==='End'?bs.length-1:(i+(e.key==='ArrowRight'?1:-1)+bs.length)%bs.length;bs[i].focus();bs[i].click()}));
+
+/* drag rails */
+$$('[data-drag]').forEach(r=>{let d=false,sx=0,sl=0,moved=0;
+  r.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;d=true;moved=0;sx=e.clientX;sl=r.scrollLeft;r.classList.add('drag')});
+  addEventListener('pointermove',e=>{if(!d)return;moved=Math.abs(e.clientX-sx);r.scrollLeft=sl-(e.clientX-sx)});
+  addEventListener('pointerup',()=>{if(d){d=false;r.classList.remove('drag');r.dataset.moved=moved}});
+  r.addEventListener('click',e=>{if(+r.dataset.moved>6){e.stopPropagation();e.preventDefault();r.dataset.moved=0}},true);
+});
+$$('[data-rb]').forEach(b=>b.addEventListener('click',()=>{const r=$('#'+b.dataset.rb);r.scrollBy({left:+b.dataset.d*r.clientWidth*.6,behavior:RM?'auto':'smooth'})}));
+
+/* lightbox */
+const lb=$('#lb'),lbI=$('#lbI'),lbS=$('#lbS');let zs=1,nat=0,last=null;
+const fit=()=>{lbI.style.width=(nat*zs)+'px';$('#zP').textContent=Math.round(zs*100)+'%'};
+const openLb=src=>{last=document.activeElement;lbI.src=src;lb.classList.add('on');document.body.style.overflow='hidden';lbI.onload=()=>{const w=lbI.naturalWidth,h=lbI.naturalHeight;const base=Math.min((innerWidth-40)/w,(innerHeight-110)/h,1);nat=w*base;zs=w/h>3?Math.max(1,(innerHeight-110)/(h*base))*.9:1;fit()};if(lbI.complete&&lbI.naturalWidth)lbI.onload();$('#lbX').focus()};
+const closeLb=()=>{lb.classList.remove('on');document.body.style.overflow='';last&&last.focus()};
+const lbAria=()=>$$('[data-z]').forEach(z=>z.setAttribute('aria-label',t('Ampliar imagen','Enlarge image')));
+$$('[data-z]').forEach(z=>{z.tabIndex=0;z.setAttribute('role','button');const go=()=>openLb(z.querySelector('img').src);z.addEventListener('click',go);z.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})});
+$('#lbX').addEventListener('click',closeLb);
+$('#zIn').addEventListener('click',()=>{zs=Math.min(6,zs*1.4);fit()});
+$('#zOut').addEventListener('click',()=>{zs=Math.max(.5,zs/1.4);fit()});
+lbS.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey&&Math.abs(e.deltaY)<Math.abs(e.deltaX))return;e.preventDefault();zs=Math.min(6,Math.max(.5,zs*(e.deltaY<0?1.12:1/1.12)));fit()},{passive:false});
+let ld=false,lx=0,ly=0,lsl=0,lst=0;
+lbS.addEventListener('pointerdown',e=>{ld=true;lx=e.clientX;ly=e.clientY;lsl=lbS.scrollLeft;lst=lbS.scrollTop;lbS.classList.add('drag');lbS.setPointerCapture(e.pointerId)});
+lbS.addEventListener('pointermove',e=>{if(!ld)return;lbS.scrollLeft=lsl-(e.clientX-lx);lbS.scrollTop=lst-(e.clientY-ly)});
+lbS.addEventListener('pointerup',()=>{ld=false;lbS.classList.remove('drag')});
+addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;if(e.key==='Tab'){const f=[...lb.querySelectorAll('button')];const i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus()}if(e.key==='Escape')closeLb();if(e.key==='+'||e.key==='=')$('#zIn').click();if(e.key==='-')$('#zOut').click()});
+
+/* payment before/now */
+const out=$('#out');let pm='now';
+const fmt=n=>'$'+n.toLocaleString('en-US');
+const renderRoute=()=>{const its=$$('.pi');
+  $$('#pmode button').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===pm));
+  its.forEach(x=>{if(pm==='before'){x.checked=true;x.disabled=true}else x.disabled=false});
+  const names=[t('Tu plan y adicionales','Your plan and add-ons'),t('Préstamo Totalplay','Totalplay loan'),t('Tarjeta de crédito','Credit card')];
+  const sel=its.map((x,k)=>({on:x.checked,a:+x.dataset.a,n:names[k]}));
+  const tot=sel.filter(x=>x.on).reduce((s,x)=>s+x.a,0);let h='';
+  if(pm==='before'){
+    h+=`<div class="dest">${fmt(tot)}</div><p class="why">${t('Un solo monto por el total. No se puede elegir qué pagar: si pagas menos, el sistema decide a qué se aplica, primero al paquete y luego al préstamo.','One amount for the total. No way to choose: if you pay less, the system decides where it goes, package first, then loan.')}</p>`;
+    sel.forEach(x=>h+=`<div class="row"><span>${x.n}</span><span>${t('Incluido sin opción','Included, no choice')}</span></div>`);
+  }else{
+    h+=`<div class="dest">${tot?fmt(tot):'$0'}</div><p class="why">${tot?t('El usuario decide qué pagar. El total se ajusta a lo que elige.','Users choose what to pay. The total follows their choice.'):t('Elige al menos un producto para pagar.','Pick at least one product to pay.')}</p>`;
+    sel.forEach(x=>h+=`<div class="row"><span>${x.n}</span><span>${x.on?fmt(x.a):t('Lo paga después','Pays it later')}</span></div>`);
+    h+=`<p class="note">${t('¿Otro monto? Se elige por separado en el detalle de cada producto.','Another amount? It is chosen separately in each product detail.')}</p>`;
+  }
+  out.innerHTML=h};
+$$('#pmode button').forEach(b=>b.addEventListener('click',()=>{pm=b.dataset.m;if(pm==='now'){const its=$$('.pi');its.forEach((x,k)=>x.checked=k===0)}renderRoute()}));
+$$('.pi').forEach(x=>x.addEventListener('change',renderRoute));
+
+/* card states */
+let sc=0;
+const stTxt=[['Al escribir, una vista previa de la tarjeta se llena en vivo: el usuario confirma que sus datos son correctos antes de guardar.','As users type, a live card preview fills in, so they confirm their details are right before saving.'],
+ ['La lista marca con "Actualiza tus datos" la tarjeta a la que le falta información de facturación: el problema aparece antes de que el procesador rechace el pago.','The list flags the card missing billing info with "Update your details": the problem shows up before the processor declines.'],
+ ['Una tarjeta vencida se actualiza con el número ya enmascarado: el usuario solo corrige la fecha y el CVV, sin volver a capturar todo.','An expired card is updated with the number already masked: users only fix the date and CVV, without re-entering everything.'],
+ ['Cada campo valida en su lugar y dice exactamente qué corregir, con los obligatorios marcados desde el inicio.','Each field validates in place and says exactly what to fix, with required fields marked from the start.']];
+const renderStates=i=>{sc=i;const bs=$$('#states button');bs.forEach((b,k)=>b.setAttribute('aria-pressed',k===i));const im=$('#spI'),src=$('#st'+i).src;if(im.src!==src)im.src=src;$('#spT').textContent=t(stTxt[i][0],stTxt[i][1])};
+$$('#states button').forEach((b,k)=>b.addEventListener('click',()=>renderStates(k)));
+
+/* mitty */
+let ms='listening';
+const mTxt={listening:['Una onda viva confirma que Mitty está escuchando.','A live waveform confirms Mitty is listening.'],thinking:['Interpreta la intención y el contexto de la cuenta; el usuario ve que está trabajando.','It reads intent and account context; users see it is working.'],speaking:['Responde y reorganiza el home con los resultados.','It answers and rearranges the home screen with results.'],done:['El usuario refina con chips de selección rápida o confirma.','Users refine with quick-select chips or confirm.']};
+const renderMitty=s=>{ms=s;$('#orb').dataset.s=s;$$('#mt button').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===s));$('#mtT').textContent=t(mTxt[s][0],mTxt[s][1])};
+$$('#mt button').forEach(b=>b.addEventListener('click',()=>renderMitty(b.dataset.s)));
+
+/* copy mail */
+$('#copyMail').addEventListener('click',async()=>{try{await navigator.clipboard.writeText('clau.uxdesign@gmail.com');say(t('Correo copiado','Email copied'))}catch(e){say('clau.uxdesign@gmail.com')}});
+
+setL(root.lang);route();
+}
+</script>
+</body>
+</html>
